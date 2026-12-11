@@ -26,6 +26,7 @@ input,select{width:100%;padding:11px;border:1px solid #dce4dc;border-radius:9px;
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #edf0ec;font-size:14px}th{color:#7b877e;font-size:12px}
 .amount{text-align:right;white-space:nowrap}.delete{padding:7px 10px}.empty{text-align:center;padding:30px;color:#89948c}
 .editable-cell{cursor:pointer}.editable-cell:hover{background:#f4f8f4;outline:1px dashed #9bb4a2;outline-offset:-3px;border-radius:6px}.cell-editor{width:100%;min-width:88px;padding:7px 8px;border:1px solid #9bb4a2;border-radius:7px;font:inherit;font-size:13px}
+.cell-editor.date-editor{min-width:145px}.date-group-row td{background:#f1f5f1;border-bottom:1px solid #dce5dd;padding:10px 12px}.date-group-content{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.date-group-title{font-weight:700;color:#315943}.date-group-totals{display:flex;gap:14px;font-size:12px}.day-total-income{color:#36805a}.day-total-expense{color:#bd6251}
 .screen-tabs{display:flex;gap:8px;margin:8px 0 16px}.screen-tabs button,.manage-button{border:0;border-radius:9px;padding:10px 14px;background:#e8eee8;color:#315943;font:inherit;font-weight:700;cursor:pointer}.screen-tabs button.active{background:#315943;color:white}.screen[hidden]{display:none}.distribution-list{display:grid;gap:12px}.distribution-item{padding:12px;border:1px solid #edf0ec;border-radius:11px}.distribution-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.distribution-sub{font-size:12px;color:#7b877e;margin-top:8px;display:flex;justify-content:space-between}.distribution-track{height:9px;border-radius:99px;background:#edf2ed;overflow:hidden}.distribution-bar{height:100%;border-radius:99px;background:#4b8061}.manager-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.manager-row{display:flex;gap:8px}.manager-row input{flex:1}.subcategory-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.subcategory-tag{border:0;border-radius:99px;padding:7px 10px;background:#edf3ee;color:#315943;font:inherit;cursor:pointer}.subcategory-tag span{color:#bd6251;margin-left:6px}.report-total{font-size:24px;font-weight:700;color:#bd6251;margin-bottom:14px}.pie-layout{display:flex;align-items:center;gap:26px;flex-wrap:wrap}.pie-chart{width:min(62vw,260px);aspect-ratio:1;border-radius:50%;flex:none;border:1px solid #e3e9e2}.pie-legend{display:grid;gap:9px;min-width:190px}.pie-legend-item{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:13px}.pie-swatch{width:11px;height:11px;border-radius:3px}.compare-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.compare-total{background:#f7f9f7;border-radius:11px;padding:12px}.compare-total span{display:block;color:#7b877e;font-size:12px}.compare-total strong{font-size:20px}.compare-change{font-weight:700;padding:10px 0}.compare-up{color:#bd6251}.compare-down{color:#36805a}.compare-list{display:grid;gap:10px}.compare-row{padding:11px;border:1px solid #edf0ec;border-radius:10px}.compare-title{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}.compare-values{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;color:#748078;font-size:12px}.compare-values strong{color:#25352d}
 .select-with-button{display:flex;gap:8px}.select-with-button select{flex:1;min-width:0}.inline-add{flex:none;border:0;border-radius:9px;padding:8px 10px;background:#edf3ee;color:#315943;font:inherit;font-weight:700;cursor:pointer}.subcategory-create{display:flex;gap:8px;align-items:center}.subcategory-create[hidden]{display:none}.subcategory-create input{flex:1;min-width:0}.subcategory-create button{border:0;border-radius:9px;padding:9px 12px;background:#315943;color:white;font:inherit;font-weight:700;cursor:pointer}
 .choice-list{display:flex;flex-wrap:wrap;gap:7px;min-height:34px}.choice-option{display:inline-flex;align-items:center;overflow:hidden;border:1px solid #dce4dc;border-radius:99px;background:#f8faf8}.choice-option.selected{border-color:#315943;background:#edf3ee}.choice-pick,.choice-remove{border:0;background:transparent;color:#315943;font:inherit;cursor:pointer}.choice-pick{padding:7px 10px}.choice-remove{padding:3px 6px;color:#bd6251;font-size:12px;line-height:1;font-weight:700}.choice-remove:hover{background:#f8e9e6}
@@ -75,6 +76,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 </section>
 <section>
   <h2>收支紀錄</h2>
+  <p class="hint">依日期分組排列；點選日期欄位即可修改，選擇新日期後會自動儲存。</p>
   <div style="overflow-x:auto">
     <table><thead><tr><th>日期</th><th>類型</th><th>分類</th><th>子分類</th><th>備註</th><th class="amount">金額</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   </div>
@@ -307,12 +309,23 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
       rows.innerHTML='<tr><td colspan="7" class="empty">這個月還沒有記錄</td></tr>';
       return;
     }
-    rows.innerHTML=visible.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;}).map(function(item){
-      return "<tr><td class='editable-cell' data-edit-field='date' data-id='"+item.id+"' title='點擊修改'>"+escapeHtml(item.date)+"</td><td class='editable-cell' data-edit-field='kind' data-id='"+item.id+"' title='點擊修改'>"+(item.kind==="income"?"收入":"支出")+"</td><td class='editable-cell' data-edit-field='category' data-id='"+item.id+"' title='點擊修改'>"+
+    var sorted=visible.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;}),html="",groupDate=null,dayIncome=0,dayExpense=0,dayRows="";
+    function flushDay(){
+      if(groupDate===null)return;
+      var parts=groupDate.split("-").map(Number),dateObject=new Date(parts[0],parts[1]-1,parts[2]),weekdays=["日","一","二","三","四","五","六"],totals="";
+      if(dayIncome)totals+="<span class='day-total-income'>收入 "+formatMoney(dayIncome)+"</span>";
+      if(dayExpense)totals+="<span class='day-total-expense'>支出 "+formatMoney(dayExpense)+"</span>";
+      html+="<tr class='date-group-row'><td colspan='7'><div class='date-group-content'><span class='date-group-title'>"+escapeHtml(groupDate)+"　星期"+weekdays[dateObject.getDay()]+"</span><span class='date-group-totals'>"+(totals||"<span>當日無收支</span>")+"</span></div></td></tr>"+dayRows;
+    }
+    sorted.forEach(function(item){
+      if(item.date!==groupDate){flushDay();groupDate=item.date;dayIncome=0;dayExpense=0;dayRows="";}
+      if(item.kind==="income")dayIncome+=Number(item.amount||0);else dayExpense+=Number(item.amount||0);
+      dayRows+="<tr><td class='editable-cell' data-edit-field='date' data-id='"+item.id+"' title='點擊修改日期'>"+escapeHtml(item.date)+"</td><td class='editable-cell' data-edit-field='kind' data-id='"+item.id+"' title='點擊修改'>"+(item.kind==="income"?"收入":"支出")+"</td><td class='editable-cell' data-edit-field='category' data-id='"+item.id+"' title='點擊修改'>"+
         escapeHtml(item.category)+"</td><td class='editable-cell' data-edit-field='subcategory' data-id='"+item.id+"' title='點擊修改'>"+escapeHtml(item.subcategory||"—")+"</td><td class='editable-cell' data-edit-field='note' data-id='"+item.id+"' title='點擊修改'>"+escapeHtml(item.note||"—")+"</td><td class='editable-cell amount "+
-        (item.kind==="income"?"income":"expense")+" editable-cell' data-edit-field='amount' data-id='"+item.id+"' title='點擊修改'>"+(item.kind==="income"?"+":"−")+formatMoney(item.amount)+
+        (item.kind==="income"?"income":"expense")+"' data-edit-field='amount' data-id='"+item.id+"' title='點擊修改'>"+(item.kind==="income"?"+":"−")+formatMoney(item.amount)+
         "</td><td><button class='delete' type='button' data-action='delete' data-id='"+item.id+"'>刪除</button></td></tr>";
-    }).join("");
+    });
+    flushDay();rows.innerHTML=html;
   }
 
   document.getElementById("kind").addEventListener("change",updateCategories);
@@ -397,13 +410,14 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     if(!editor||!current)return;
     cell.setAttribute("data-editing","false");
     if(!save){render();return;}
-    var value=editor.value,updated=Object.assign({},current),message=document.getElementById("message");
+    var value=editor.value,updated=Object.assign({},current),message=document.getElementById("message"),oldMonth=monthKey();
     message.textContent="";
     if(field==="amount"){
       value=Number(value);
       if(!Number.isSafeInteger(value)||value<=0){message.textContent="金額請填寫大於 0 的整數。";render();return;}
     }else if(field==="date"){
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||Number.isNaN(Date.parse(value+"T00:00:00"))||new Date(value+"T00:00:00").toISOString().slice(0,10)!==value){message.textContent="請填寫有效日期。";render();return;}
+      var dateParts=value.split("-").map(Number),localDateValue=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||localDateValue.getFullYear()!==dateParts[0]||localDateValue.getMonth()!==dateParts[1]-1||localDateValue.getDate()!==dateParts[2]){message.textContent="請填寫有效日期。";render();return;}
     }else if(field==="kind"&&["income","expense"].indexOf(value)<0){render();return;}
     else if(field==="category"&&categoryMap[current.kind].indexOf(value)<0){message.textContent="請選擇有效分類。";render();return;}
     else if(field==="subcategory"&&value&&((subcategoryMap[current.kind]&&subcategoryMap[current.kind][current.category])||[]).indexOf(value)<0){message.textContent="請選擇有效子分類。";render();return;}
@@ -414,15 +428,19 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     var index=entries.indexOf(current);entries[index]=updated;
     try{saveEntries();}catch(error){entries[index]=current;message.textContent="儲存失敗，請檢查瀏覽器儲存空間。";render();return;}
     if(window.moneycountSyncSave)window.moneycountSyncSave(updated);
-    render();message.textContent="已儲存並同步這項修改。";
+    if(field==="date"&&updated.date.slice(0,7)!==oldMonth){selectedMonth=new Date(Number(updated.date.slice(0,4)),Number(updated.date.slice(5,7))-1,1);}
+    render();message.textContent=field==="date"&&updated.date.slice(0,7)!==oldMonth?"日期已更新，並已切換至 "+updated.date.slice(0,7)+" 檢視紀錄。":"已儲存並同步這項修改。";
   }
   document.getElementById("rows").addEventListener("click",function(event){
     var cell=event.target.closest("td[data-edit-field]"),field,id,current,editor,options;
+    var activeEdit=this.querySelector("td[data-editing='true']");
+    if(activeEdit&&activeEdit!==cell)finishCellEdit(activeEdit,false);
     if(!cell||cell.getAttribute("data-editing")==="true")return;
     field=cell.getAttribute("data-edit-field");id=Number(cell.getAttribute("data-id"));
     current=entries.find(function(item){return Number(item.id)===id;});if(!current)return;
     if(field==="date"||field==="amount"||field==="note"){
       editor=document.createElement("input");editor.className="cell-editor";
+      if(field==="date")editor.classList.add("date-editor");
       editor.type=field==="date"?"date":field==="amount"?"number":"text";
       if(field==="amount"){editor.min="1";editor.step="1";}
       if(field==="note")editor.maxLength=120;
@@ -434,13 +452,14 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
       editor.value=current[field];
     }
     cell.setAttribute("data-editing","true");cell.replaceChildren(editor);editor.focus();
-    if(editor.select)editor.select();
     editor.addEventListener("keydown",function(keyEvent){
       if(keyEvent.key==="Escape"){keyEvent.preventDefault();finishCellEdit(cell,false);}
       else if(keyEvent.key==="Enter"&&editor.tagName!=="SELECT"){keyEvent.preventDefault();finishCellEdit(cell,true);}
     });
     editor.addEventListener("change",function(){if(editor.tagName==="SELECT"||field==="date")finishCellEdit(cell,true);});
-    editor.addEventListener("blur",function(){finishCellEdit(cell,true);});
+    editor.addEventListener("blur",function(){if(field!=="date")finishCellEdit(cell,true);});
+    if(field==="date"&&typeof editor.showPicker==="function"){try{editor.showPicker();}catch(ignore){}}
+    else if(editor.select)editor.select();
   });
   document.getElementById("rows").addEventListener("click",function(event){
     var button=event.target.closest("button[data-action]"),id,current;
