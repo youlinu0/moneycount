@@ -32,6 +32,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .choice-list{display:flex;flex-wrap:wrap;gap:7px;min-height:34px}.choice-option{display:inline-flex;align-items:center;overflow:hidden;border:1px solid #dce4dc;border-radius:99px;background:#f8faf8}.choice-option.selected{border-color:#315943;background:#edf3ee}.choice-pick,.choice-remove{border:0;background:transparent;color:#315943;font:inherit;cursor:pointer}.choice-pick{padding:7px 10px}.choice-remove{padding:3px 6px;color:#bd6251;font-size:12px;line-height:1;font-weight:700}.choice-remove:hover{background:#f8e9e6}
 .expense-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-weekday{text-align:center;color:#748078;font-size:12px;padding:5px 0}.calendar-day,.calendar-blank{min-height:72px;border:1px solid #e5ebe5;border-radius:9px}.calendar-day{display:flex;flex-direction:column;justify-content:space-between;padding:7px;background:#fff}.calendar-day-number{font-size:12px;color:#647168}.calendar-day-amount{font-weight:700;font-size:13px;text-align:right;overflow-wrap:anywhere}.calendar-heat-1{background:#f1f6f1}.calendar-heat-2{background:#d9e8d9}.calendar-heat-3{background:#9fbea3}.calendar-heat-4{background:#477352;color:white;border-color:#477352}.calendar-heat-4 .calendar-day-number{color:#e8f1e9}.calendar-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:11px;color:#748078}.calendar-legend-item{display:flex;align-items:center;gap:5px}.calendar-legend-swatch{width:14px;height:14px;border:1px solid #dce4dc;border-radius:4px}.calendar-legend-swatch.calendar-heat-1{background:#f1f6f1}.calendar-legend-swatch.calendar-heat-2{background:#d9e8d9}.calendar-legend-swatch.calendar-heat-3{background:#9fbea3}.calendar-legend-swatch.calendar-heat-4{background:#477352}
 .entry-choice-field{display:grid;gap:6px}.field-caption{font-size:13px;color:#637168}
+.entry-date-field{display:grid;gap:6px}.date-quick-picks{display:flex;gap:7px}.date-quick-picks button{border:1px solid #dce4dc;border-radius:99px;background:#f1f5f1;color:#315943;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}.date-quick-picks button:hover{background:#e3ede4}
+.calendar-scale{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;align-items:center;gap:12px;margin-top:14px;padding:11px 13px;border:1px solid #edf0ec;border-radius:11px;background:#fafcf9;color:#637168;font-size:12px}.calendar-scale input{padding:0;accent-color:#477352}.calendar-scale output{min-width:75px;text-align:right;font-weight:700;color:#315943}.calendar-legend-item span:last-child{white-space:nowrap}
 .hint{font-size:12px;color:#87928a;margin:10px 0 0}
 
 .account{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
@@ -66,7 +68,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     <div class="entry-choice-field"><span class="field-caption">子分類</span><div id="subcategoryChoices" class="choice-list" role="group" aria-label="子分類選項"></div><select id="subcategory" hidden></select><button id="showSubcategoryCreator" class="inline-add" type="button">＋新增子分類</button></div>
     <div class="subcategory-create wide" id="categoryCreator" hidden><input id="entryNewCategoryName" maxlength="30" placeholder="輸入分類名稱"><button id="saveEntryCategory" type="button">新增並選取</button><button id="cancelEntryCategory" class="inline-add" type="button">取消</button><span id="entryCategoryMessage" role="status"></span></div>
     <div class="subcategory-create wide" id="subcategoryCreator" hidden><input id="entryNewSubcategoryName" maxlength="30" placeholder="輸入子分類名稱"><button id="saveEntrySubcategory" type="button">新增並選取</button><button id="cancelEntrySubcategory" class="inline-add" type="button">取消</button><span id="entrySubcategoryMessage" role="status"></span></div>
-    <label>日期<input id="entryDate" type="date" required></label>
+    <div class="entry-date-field"><label for="entryDate">日期</label><input id="entryDate" type="date" required><div class="date-quick-picks"><button type="button" data-date-offset="1">昨天</button><button type="button" data-date-offset="2">前天</button></div></div>
     <label class="wide">備註（選填）<input id="note" maxlength="120" placeholder="例如 午餐、薪水"></label>
     <button class="submit wide" type="submit">加入記錄</button>
     <div class="wide" id="settingsMessage" role="status"></div>
@@ -91,7 +93,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 </section>
 </div>
 <div id="reportScreen" class="screen" hidden>
-  <section><h2>每日支出月曆</h2><div id="expenseCalendar" class="expense-calendar" aria-label="每日支出月曆"></div><div class="calendar-legend"><span class="calendar-legend-item"><span class="calendar-legend-swatch"></span>0</span><span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-heat-1"></span>1–249</span><span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-heat-2"></span>250–399</span><span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-heat-3"></span>400–599</span><span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-heat-4"></span>600 以上</span></div></section>
+  <section><h2>每日支出月曆</h2><div id="expenseCalendar" class="expense-calendar" aria-label="每日支出月曆"></div><label class="calendar-scale" for="calendarScale"><span>調整色階範圍</span><input id="calendarScale" type="range" min="240" max="3000" step="40" value="600" aria-label="每日支出顏色最高門檻"><output id="calendarScaleValue" for="calendarScale">600 元</output></label><div class="calendar-legend"><span class="calendar-legend-item"><span class="calendar-legend-swatch"></span><span>0</span></span><span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-heat-1"></span><span id="calendarLegend1">1–249</span></span><span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-heat-2"></span><span id="calendarLegend2">250–399</span></span><span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-heat-3"></span><span id="calendarLegend3">400–599</span></span><span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-heat-4"></span><span id="calendarLegend4">600 以上</span></span></div></section>
   <section><h2>月支出圓餅圖</h2><div id="reportTotal" class="report-total">0</div><div class="pie-layout"><div id="expensePie" class="pie-chart" role="img" aria-label="月支出圓餅圖"></div><div id="pieLegend" class="pie-legend"></div></div><h2 style="margin-top:22px">分類與子分類明細</h2><div id="distributionList" class="distribution-list"></div></section>
   <section><h2>和上月比較 <span id="comparisonMonthLabel"></span></h2><div id="comparisonSummary" class="compare-summary"></div><div id="comparisonChange" class="compare-change"></div><div id="categoryComparison" class="compare-list"></div></section>
 </div>
@@ -101,6 +103,9 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   "use strict";
   var STORAGE_KEY="moneycount_entries_v1";
   var CATEGORY_KEY="moneycount_categories_v1";
+  var CALENDAR_SCALE_KEY="moneycount_calendar_scale_max_v1";
+  var calendarScaleMax=600;
+  try{var savedCalendarScale=Number(localStorage.getItem(CALENDAR_SCALE_KEY));if(savedCalendarScale>=240&&savedCalendarScale<=3000)calendarScaleMax=savedCalendarScale;}catch(ignore){}
   var selectedMonth=new Date(); selectedMonth.setDate(1);
   var defaultCategories={expense:["飲食","交通","生活","購物","娛樂","其他"],income:["薪水","獎金","禮金","其他"]};
   var categoryMap=defaultCategories;
@@ -225,8 +230,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     var previousMonth=new Date(selectedMonth);previousMonth.setMonth(previousMonth.getMonth()-1);
     function labelMonth(date){return date.getFullYear()+"年"+(date.getMonth()+1)+"月";}
     function totalsFor(key){
-      var result={total:0,categories:Object.create(null)};
-      entries.forEach(function(item){if(item.date.slice(0,7)!==key||item.kind!=="expense")return;var name=item.category||"其他",amount=Number(item.amount||0);result.total+=amount;result.categories[name]=(result.categories[name]||0)+amount;});
+      var result={total:0,categories:Object.create(null),subcategories:Object.create(null)};
+      entries.forEach(function(item){if(item.date.slice(0,7)!==key||item.kind!=="expense")return;var name=item.category||"其他",sub=item.subcategory||"未設定子分類",pieName=name+" / "+sub,amount=Number(item.amount||0);result.total+=amount;result.categories[name]=(result.categories[name]||0)+amount;result.subcategories[pieName]=(result.subcategories[pieName]||0)+amount;});
       return result;
     }
     var current=totalsFor(monthKey()),previous=totalsFor(previousMonth.getFullYear()+"-"+pad(previousMonth.getMonth()+1));
@@ -236,15 +241,15 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     document.getElementById("reportTotal").textContent=labelMonth(selectedMonth)+"支出總額："+formatMoney(current.total);
 
     var pie=document.getElementById("expensePie"),legend=document.getElementById("pieLegend"),palette=["#315943","#d07a54","#7796bc","#b2a05c","#9a78a4","#5faaa1","#d28b9b","#7d8e75","#bc9a77","#78849c"];
-    var categoryNames=Object.keys(current.categories).sort(function(a,b){return current.categories[b]-current.categories[a];}),stops=[],start=0;
+    var categoryNames=Object.keys(current.subcategories).sort(function(a,b){return current.subcategories[b]-current.subcategories[a];}),stops=[],start=0;
     legend.replaceChildren();
     if(current.total>0){
       categoryNames.forEach(function(name,index){
-        var end=start+current.categories[name]/current.total*100,color=palette[index%palette.length];stops.push(color+" "+start+"% "+end+"%");start=end;
-        var row=document.createElement("div");row.className="pie-legend-item";var swatch=document.createElement("span");swatch.className="pie-swatch";swatch.style.backgroundColor=color;var title=document.createElement("span");title.textContent=name;var amount=document.createElement("strong");amount.textContent=formatMoney(current.categories[name])+"（"+Math.round(current.categories[name]/current.total*100)+"%）";row.append(swatch,title,amount);legend.appendChild(row);
+        var end=start+current.subcategories[name]/current.total*100,color=palette[index%palette.length];stops.push(color+" "+start+"% "+end+"%");start=end;
+        var row=document.createElement("div");row.className="pie-legend-item";var swatch=document.createElement("span");swatch.className="pie-swatch";swatch.style.backgroundColor=color;var title=document.createElement("span");title.textContent=name;var amount=document.createElement("strong");amount.textContent=formatMoney(current.subcategories[name])+"（"+Math.round(current.subcategories[name]/current.total*100)+"%）";row.append(swatch,title,amount);legend.appendChild(row);
       });
       pie.style.background="conic-gradient("+stops.join(",")+")";
-      pie.setAttribute("aria-label",labelMonth(selectedMonth)+"支出圓餅圖："+categoryNames.map(function(name){return name+" "+current.categories[name];}).join("、"));
+      pie.setAttribute("aria-label",labelMonth(selectedMonth)+"支出圓餅圖："+categoryNames.map(function(name){return name+" "+current.subcategories[name];}).join("、"));
     }else{
       pie.style.background="#edf2ed";pie.setAttribute("aria-label",labelMonth(selectedMonth)+"沒有支出");
       var emptyLegend=document.createElement("div");emptyLegend.className="hint";emptyLegend.textContent="這個月還沒有支出。";legend.appendChild(emptyLegend);
@@ -278,13 +283,20 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   }
   function renderExpenseCalendar(){
     var calendar=document.getElementById("expenseCalendar"),totals=Object.create(null),year=selectedMonth.getFullYear(),month=selectedMonth.getMonth();
+    var threshold1=Math.round(calendarScaleMax*5/12),threshold2=Math.round(calendarScaleMax*2/3),threshold3=calendarScaleMax;
+    var scale=document.getElementById("calendarScale");if(scale)scale.value=calendarScaleMax;
+    document.getElementById("calendarScaleValue").textContent=formatMoney(threshold3)+" 元";
+    document.getElementById("calendarLegend1").textContent="1–"+formatMoney(threshold1-1);
+    document.getElementById("calendarLegend2").textContent=formatMoney(threshold1)+"–"+formatMoney(threshold2-1);
+    document.getElementById("calendarLegend3").textContent=formatMoney(threshold2)+"–"+formatMoney(threshold3-1);
+    document.getElementById("calendarLegend4").textContent=formatMoney(threshold3)+" 以上";
     calendar.replaceChildren();
     entries.forEach(function(item){if(item.date.slice(0,7)===monthKey()&&item.kind==="expense"){var day=Number(item.date.slice(8,10));totals[day]=(totals[day]||0)+Number(item.amount||0);}});
     ["日","一","二","三","四","五","六"].forEach(function(name){var weekday=document.createElement("div");weekday.className="calendar-weekday";weekday.textContent=name;calendar.appendChild(weekday);});
     for(var blank=0;blank<new Date(year,month,1).getDay();blank++){var empty=document.createElement("div");empty.className="calendar-blank";empty.setAttribute("aria-hidden","true");calendar.appendChild(empty);}
     var lastDay=new Date(year,month+1,0).getDate();
     for(var day=1;day<=lastDay;day++){
-      var amount=totals[day]||0,level=amount>=600?4:amount>=400?3:amount>=250?2:amount>0?1:0;
+      var amount=totals[day]||0,level=amount>=threshold3?4:amount>=threshold2?3:amount>=threshold1?2:amount>0?1:0;
       var cell=document.createElement("div");cell.className="calendar-day"+(level?" calendar-heat-"+level:"");
       cell.setAttribute("aria-label",year+"年"+(month+1)+"月"+day+"日支出"+(amount?formatMoney(amount):"0"));
       cell.title=year+"/"+(month+1)+"/"+day+" 支出 "+formatMoney(amount);
@@ -332,6 +344,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   document.getElementById("category").addEventListener("change",updateEntrySubcategories);
   document.getElementById("prev").addEventListener("click",function(){selectedMonth.setMonth(selectedMonth.getMonth()-1);render();});
   document.getElementById("next").addEventListener("click",function(){selectedMonth.setMonth(selectedMonth.getMonth()+1);render();});
+  document.getElementById("calendarScale").addEventListener("input",function(){
+    calendarScaleMax=Number(this.value);
+    try{localStorage.setItem(CALENDAR_SCALE_KEY,String(calendarScaleMax));}catch(ignore){}
+    renderExpenseCalendar();
+  });
   document.getElementById("ledgerTab").addEventListener("click",function(){document.getElementById("ledgerScreen").hidden=false;document.getElementById("reportScreen").hidden=true;this.classList.add("active");document.getElementById("reportTab").classList.remove("active");});
   document.getElementById("reportTab").addEventListener("click",function(){document.getElementById("ledgerScreen").hidden=true;document.getElementById("reportScreen").hidden=false;this.classList.add("active");document.getElementById("ledgerTab").classList.remove("active");renderDistribution();});
   document.getElementById("showCategoryCreator").addEventListener("click",function(){
@@ -379,6 +396,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   document.getElementById("saveEntrySubcategory").addEventListener("click",addSubcategoryFromEntry);
   document.getElementById("entryNewSubcategoryName").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();addSubcategoryFromEntry();}});
   document.getElementById("entryDate").value=localDate();
+  document.querySelectorAll("[data-date-offset]").forEach(function(button){button.addEventListener("click",function(){
+    var date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-Number(button.getAttribute("data-date-offset")));
+    document.getElementById("entryDate").value=date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate());
+    selectedMonth=new Date(date.getFullYear(),date.getMonth(),1);render();
+  });});
   document.getElementById("entryForm").addEventListener("submit",function(event){
     event.preventDefault();
     var amount=Number(document.getElementById("amount").value);
