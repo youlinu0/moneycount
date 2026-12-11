@@ -240,7 +240,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     items.forEach(function(item){var category=item.category||"其他";if(!groups[category])groups[category]={total:0,subcategories:Object.create(null)};groups[category].total+=Number(item.amount||0);var sub=item.subcategory||"未設定子分類";groups[category].subcategories[sub]=(groups[category].subcategories[sub]||0)+Number(item.amount||0);});
     document.getElementById("reportTotal").textContent=labelMonth(selectedMonth)+"支出總額："+formatMoney(current.total);
 
-    var pie=document.getElementById("expensePie"),legend=document.getElementById("pieLegend"),palette=["#315943","#d07a54","#7796bc","#b2a05c","#9a78a4","#5faaa1","#d28b9b","#7d8e75","#bc9a77","#78849c"];
+    var pie=document.getElementById("expensePie"),legend=document.getElementById("pieLegend"),palette=["#56B870","#FF875B","#54A8E8","#EABB35","#AA73D1","#36B9B2","#EB7797","#8CAB3D","#E79642","#7184E8"];
     var categoryNames=Object.keys(current.subcategories).sort(function(a,b){return current.subcategories[b]-current.subcategories[a];}),stops=[],start=0;
     legend.replaceChildren();
     if(current.total>0){
