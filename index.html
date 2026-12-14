@@ -496,6 +496,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     if(!button)return;
     id=Number(button.getAttribute("data-id"));if(!id)return;
     current=entries.find(function(item){return Number(item.id)===id;});if(!current)return;
+    if(!window.confirm("確定要刪除這筆收支紀錄嗎？刪除後無法復原。"))return;
     entries=entries.filter(function(item){return Number(item.id)!==id;});
     saveEntries();
     if(window.moneycountSyncDelete)window.moneycountSyncDelete(id);
