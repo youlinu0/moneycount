@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .account button[hidden]{display:none}
 .ai-panel{margin-top:16px}.ai-panel p{color:#728078;font-size:13px;line-height:1.6}.ai-messages{display:grid;gap:10px;max-height:340px;overflow:auto;margin:12px 0}.ai-message{max-width:90%;padding:11px 13px;border-radius:13px;background:#f1f5f1;white-space:pre-wrap;line-height:1.55}.ai-message.user{justify-self:end;background:#315943;color:white}.ai-form{display:grid;grid-template-columns:1fr auto;gap:9px}.ai-form button,.ai-confirm button{border:0;border-radius:9px;padding:10px 14px;background:#315943;color:white;font:inherit;font-weight:700;cursor:pointer}.ai-form button:disabled,.ai-confirm button:disabled{opacity:.55;cursor:wait}.ai-confirm{border:1px solid #dce4dc;border-radius:12px;padding:12px;margin-top:10px;background:#fbfcfa}.ai-confirm button.cancel{background:#edf3ee;color:#315943;margin-left:7px}.ai-status{min-height:20px;color:#bd6251;font-size:13px}
 @media(max-width:620px){.wrap{padding:22px 14px 40px}header{align-items:flex-start;flex-direction:column}.cards{gap:7px}.card{padding:13px 10px}.card strong{font-size:19px}form{grid-template-columns:1fr}.wide{grid-column:auto}.manager-grid{grid-template-columns:1fr}.manager-row{flex-wrap:wrap}.manager-row .manage-button{flex:1}table th:nth-child(5),table td:nth-child(5){display:none}th,td{padding:10px 5px;font-size:12px}}
-@media(max-width:620px){#amountField{position:relative}#amount{font-size:20px}.amount-keypad.is-open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}.amount-keypad button{height:64px;border:1px solid #dce4dc;border-radius:12px;background:#f5f8f5;color:#25352d;font:700 28px/1 system-ui,-apple-system,"Noto Sans TC",sans-serif;touch-action:manipulation}.amount-keypad button:active{background:#dfeae0;transform:scale(.98)}.amount-keypad button[data-amount-action]{font-size:17px;color:#315943;background:#edf3ee}}
+@media(max-width:620px){#amountField{position:relative}#amount{font-size:20px}.amount-keypad.is-open{display:grid;grid-template-columns:minmax(0,3fr) minmax(48px,1fr);gap:9px;margin-top:10px}.amount-number-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.amount-operation-keys{display:grid;grid-template-rows:repeat(4,1fr);gap:9px}.amount-keypad button{height:58px;border:1px solid #dce4dc;border-radius:12px;background:#f5f8f5;color:#25352d;font:700 26px/1 system-ui,-apple-system,"Noto Sans TC",sans-serif;touch-action:manipulation}.amount-operation-keys button{height:auto;font-size:22px;color:#315943;background:#e8f0e9}.amount-keypad .amount-equals{grid-column:1/-1;height:48px}.amount-keypad button:active{background:#dfeae0;transform:scale(.98)}.amount-keypad button[data-amount-action]{font-size:15px;color:#315943;background:#edf3ee}}
 </style>
 </head>
 <body>
@@ -65,7 +65,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   <h2>新增一筆</h2>
   <form id="entryForm">
     <label>類型<select id="kind"><option value="expense">支出</option><option value="income">收入</option></select></label>
-    <label id="amountField">金額（數字）<input id="amount" type="number" min="1" step="1" inputmode="none" required placeholder="點此輸入金額"><div id="amountKeypad" class="amount-keypad" aria-label="金額數字鍵盤"><button type="button" data-amount-key="1">1</button><button type="button" data-amount-key="2">2</button><button type="button" data-amount-key="3">3</button><button type="button" data-amount-key="4">4</button><button type="button" data-amount-key="5">5</button><button type="button" data-amount-key="6">6</button><button type="button" data-amount-key="7">7</button><button type="button" data-amount-key="8">8</button><button type="button" data-amount-key="9">9</button><button type="button" data-amount-action="clear">清除</button><button type="button" data-amount-key="0">0</button><button type="button" data-amount-action="backspace" aria-label="退格">⌫</button></div></label>
+    <label id="amountField">金額（數字）<input id="amount" type="text" inputmode="none" autocomplete="off" required placeholder="點此輸入金額"><div id="amountKeypad" class="amount-keypad" aria-label="金額數字鍵盤"><div class="amount-number-keys"><button type="button" data-amount-key="1">1</button><button type="button" data-amount-key="2">2</button><button type="button" data-amount-key="3">3</button><button type="button" data-amount-key="4">4</button><button type="button" data-amount-key="5">5</button><button type="button" data-amount-key="6">6</button><button type="button" data-amount-key="7">7</button><button type="button" data-amount-key="8">8</button><button type="button" data-amount-key="9">9</button><button type="button" data-amount-action="clear">清除</button><button type="button" data-amount-key="0">0</button><button type="button" data-amount-action="backspace" aria-label="退格">⌫</button></div><div class="amount-operation-keys" aria-label="四則運算"><button type="button" data-amount-operator="+" aria-label="加">＋</button><button type="button" data-amount-operator="-" aria-label="減">−</button><button type="button" data-amount-operator="*" aria-label="乘">×</button><button type="button" data-amount-operator="/" aria-label="除">÷</button></div><button type="button" class="amount-equals" data-amount-action="equals" aria-label="計算結果">＝</button></div></label>
     <div class="entry-choice-field"><span class="field-caption">分類</span><div id="categoryChoices" class="choice-list" role="group" aria-label="分類選項"></div><select id="category" hidden></select><button id="showCategoryCreator" class="inline-add" type="button">＋新增分類</button></div>
     <div class="entry-choice-field"><span class="field-caption">子分類</span><div id="subcategoryChoices" class="choice-list" role="group" aria-label="子分類選項"></div><select id="subcategory" hidden></select><button id="showSubcategoryCreator" class="inline-add" type="button">＋新增子分類</button></div>
     <div class="subcategory-create wide" id="categoryCreator" hidden><input id="entryNewCategoryName" maxlength="30" placeholder="輸入分類名稱"><button id="saveEntryCategory" type="button">新增並選取</button><button id="cancelEntryCategory" class="inline-add" type="button">取消</button><span id="entryCategoryMessage" role="status"></span></div>
@@ -406,21 +406,39 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   document.getElementById("saveEntrySubcategory").addEventListener("click",addSubcategoryFromEntry);
   document.getElementById("entryNewSubcategoryName").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();addSubcategoryFromEntry();}});
   document.getElementById("entryDate").value=localDate();
-  var amountInput=document.getElementById("amount"),amountKeypad=document.getElementById("amountKeypad");
+  var amountInput=document.getElementById("amount"),amountKeypad=document.getElementById("amountKeypad"),amountWasEvaluated=false;
   function showAmountKeypad(){if(window.matchMedia("(max-width: 620px)").matches)amountKeypad.classList.add("is-open");}
+  function calculateAmountExpression(expression){
+    var tokens=String(expression).match(/\d+(?:\.\d+)?|[+\-*/]/g);
+    if(!tokens||tokens.join("")!==String(expression).replace(/\s/g,""))throw new Error("請輸入有效的四則運算。" );
+    var values=[],operators=[],expectNumber=true;
+    tokens.forEach(function(token){if(expectNumber){if(!/^\d/.test(token))throw new Error("算式格式不完整。");values.push(Number(token));}else{if(/^\d/.test(token))throw new Error("算式格式不完整。");operators.push(token);}expectNumber=!expectNumber;});
+    if(expectNumber||values.length!==operators.length+1)throw new Error("算式格式不完整。");
+    var reducedValues=[values[0]],reducedOperators=[];
+    operators.forEach(function(operator,index){var next=values[index+1];if(operator==="*"||operator==="/"){if(operator==="/"&&next===0)throw new Error("不能除以 0。");var last=reducedValues.length-1;reducedValues[last]=operator==="*"?reducedValues[last]*next:reducedValues[last]/next;}else{reducedOperators.push(operator);reducedValues.push(next);}});
+    var result=reducedValues[0];reducedOperators.forEach(function(operator,index){result=operator==="+"?result+reducedValues[index+1]:result-reducedValues[index+1];});
+    if(!Number.isFinite(result))throw new Error("計算結果無效。");
+    return String(Number(result.toFixed(8)));
+  }
   amountInput.addEventListener("focus",showAmountKeypad);
   amountInput.addEventListener("click",showAmountKeypad);
   amountKeypad.addEventListener("pointerdown",function(event){event.preventDefault();});
   amountKeypad.addEventListener("click",function(event){
     var button=event.target.closest("button");if(!button)return;
-    var value=amountInput.value;
+    var value=amountInput.value,operator=button.getAttribute("data-amount-operator");
     if(button.hasAttribute("data-amount-key")){
       var digit=button.getAttribute("data-amount-key");
-      amountInput.value=(value==="0"?"":value)+digit;
-    }else if(button.getAttribute("data-amount-action")==="clear")amountInput.value="";
-    else if(button.getAttribute("data-amount-action")==="backspace")amountInput.value=value.slice(0,-1);
+      amountInput.value=(amountWasEvaluated?"":value)+digit;amountWasEvaluated=false;
+    }else if(operator){if(value&&!/[+\-*/]$/.test(value)){amountInput.value=value+operator;amountWasEvaluated=false;}else if(value)amountInput.value=value.slice(0,-1)+operator;}
+    else if(button.getAttribute("data-amount-action")==="clear"){amountInput.value="";amountWasEvaluated=false;}
+    else if(button.getAttribute("data-amount-action")==="backspace"){amountInput.value=value.slice(0,-1);amountWasEvaluated=false;}
+    else if(button.getAttribute("data-amount-action")==="equals"){
+      try{amountInput.value=calculateAmountExpression(value);amountWasEvaluated=true;document.getElementById("message").textContent="";}
+      catch(error){document.getElementById("message").textContent=error.message;}
+    }
     amountInput.dispatchEvent(new Event("input",{bubbles:true}));
   });
+  amountInput.addEventListener("input",function(event){if(event.isTrusted)amountWasEvaluated=false;});
   document.addEventListener("pointerdown",function(event){if(!event.target.closest("#amountField"))amountKeypad.classList.remove("is-open");});
   document.querySelectorAll("[data-date-offset]").forEach(function(button){button.addEventListener("click",function(){
     var date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-Number(button.getAttribute("data-date-offset")));
@@ -429,9 +447,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   });});
   document.getElementById("entryForm").addEventListener("submit",function(event){
     event.preventDefault();
-    var amount=Number(document.getElementById("amount").value);
+    var amountText=document.getElementById("amount").value.trim(),amount;
     var message=document.getElementById("message");
     message.textContent="";
+    try{amount=Number(/[+\-*/]/.test(amountText)?calculateAmountExpression(amountText):amountText);}catch(error){message.textContent=error.message;return;}
     if(!Number.isSafeInteger(amount)||amount<=0){message.textContent="請輸入大於 0 的整數金額。";return;}
     var entry={
       id:Date.now()+Math.floor(Math.random()*1000),
