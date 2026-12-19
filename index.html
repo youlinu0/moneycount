@@ -33,6 +33,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .expense-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-weekday{text-align:center;color:#748078;font-size:12px;padding:5px 0}.calendar-day,.calendar-blank{min-height:72px;border:1px solid #e5ebe5;border-radius:9px}.calendar-day{display:flex;flex-direction:column;justify-content:space-between;padding:7px;background:#fff}.calendar-day-number{font-size:12px;color:#647168}.calendar-day-amount{font-weight:700;font-size:13px;text-align:right;overflow-wrap:anywhere}.calendar-heat-1{background:#f1f6f1}.calendar-heat-2{background:#d9e8d9}.calendar-heat-3{background:#9fbea3}.calendar-heat-4{background:#477352;color:white;border-color:#477352}.calendar-heat-4 .calendar-day-number{color:#e8f1e9}.calendar-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:11px;color:#748078}.calendar-legend-item{display:flex;align-items:center;gap:5px}.calendar-legend-swatch{width:14px;height:14px;border:1px solid #dce4dc;border-radius:4px}.calendar-legend-swatch.calendar-heat-1{background:#f1f6f1}.calendar-legend-swatch.calendar-heat-2{background:#d9e8d9}.calendar-legend-swatch.calendar-heat-3{background:#9fbea3}.calendar-legend-swatch.calendar-heat-4{background:#477352}
 .entry-choice-field{display:grid;gap:6px}.field-caption{font-size:13px;color:#637168}
 .entry-date-field{display:grid;gap:6px}.date-quick-picks{display:flex;gap:7px}.date-quick-picks button{border:1px solid #dce4dc;border-radius:99px;background:#f1f5f1;color:#315943;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}.date-quick-picks button:hover{background:#e3ede4}
+.amount-keypad{display:none}
 .calendar-legend-item span:last-child{white-space:nowrap}
 .hint{font-size:12px;color:#87928a;margin:10px 0 0}
 
@@ -43,6 +44,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .account button[hidden]{display:none}
 .ai-panel{margin-top:16px}.ai-panel p{color:#728078;font-size:13px;line-height:1.6}.ai-messages{display:grid;gap:10px;max-height:340px;overflow:auto;margin:12px 0}.ai-message{max-width:90%;padding:11px 13px;border-radius:13px;background:#f1f5f1;white-space:pre-wrap;line-height:1.55}.ai-message.user{justify-self:end;background:#315943;color:white}.ai-form{display:grid;grid-template-columns:1fr auto;gap:9px}.ai-form button,.ai-confirm button{border:0;border-radius:9px;padding:10px 14px;background:#315943;color:white;font:inherit;font-weight:700;cursor:pointer}.ai-form button:disabled,.ai-confirm button:disabled{opacity:.55;cursor:wait}.ai-confirm{border:1px solid #dce4dc;border-radius:12px;padding:12px;margin-top:10px;background:#fbfcfa}.ai-confirm button.cancel{background:#edf3ee;color:#315943;margin-left:7px}.ai-status{min-height:20px;color:#bd6251;font-size:13px}
 @media(max-width:620px){.wrap{padding:22px 14px 40px}header{align-items:flex-start;flex-direction:column}.cards{gap:7px}.card{padding:13px 10px}.card strong{font-size:19px}form{grid-template-columns:1fr}.wide{grid-column:auto}.manager-grid{grid-template-columns:1fr}.manager-row{flex-wrap:wrap}.manager-row .manage-button{flex:1}table th:nth-child(5),table td:nth-child(5){display:none}th,td{padding:10px 5px;font-size:12px}}
+@media(max-width:620px){#amountField{position:relative}#amount{font-size:20px}.amount-keypad.is-open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}.amount-keypad button{height:64px;border:1px solid #dce4dc;border-radius:12px;background:#f5f8f5;color:#25352d;font:700 28px/1 system-ui,-apple-system,"Noto Sans TC",sans-serif;touch-action:manipulation}.amount-keypad button:active{background:#dfeae0;transform:scale(.98)}.amount-keypad button[data-amount-action]{font-size:17px;color:#315943;background:#edf3ee}}
 </style>
 </head>
 <body>
@@ -63,7 +65,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   <h2>新增一筆</h2>
   <form id="entryForm">
     <label>類型<select id="kind"><option value="expense">支出</option><option value="income">收入</option></select></label>
-    <label>金額（數字）<input id="amount" type="number" min="1" step="1" required placeholder="例如 120"></label>
+    <label id="amountField">金額（數字）<input id="amount" type="number" min="1" step="1" inputmode="none" required placeholder="點此輸入金額"><div id="amountKeypad" class="amount-keypad" aria-label="金額數字鍵盤"><button type="button" data-amount-key="1">1</button><button type="button" data-amount-key="2">2</button><button type="button" data-amount-key="3">3</button><button type="button" data-amount-key="4">4</button><button type="button" data-amount-key="5">5</button><button type="button" data-amount-key="6">6</button><button type="button" data-amount-key="7">7</button><button type="button" data-amount-key="8">8</button><button type="button" data-amount-key="9">9</button><button type="button" data-amount-action="clear">清除</button><button type="button" data-amount-key="0">0</button><button type="button" data-amount-action="backspace" aria-label="退格">⌫</button></div></label>
     <div class="entry-choice-field"><span class="field-caption">分類</span><div id="categoryChoices" class="choice-list" role="group" aria-label="分類選項"></div><select id="category" hidden></select><button id="showCategoryCreator" class="inline-add" type="button">＋新增分類</button></div>
     <div class="entry-choice-field"><span class="field-caption">子分類</span><div id="subcategoryChoices" class="choice-list" role="group" aria-label="子分類選項"></div><select id="subcategory" hidden></select><button id="showSubcategoryCreator" class="inline-add" type="button">＋新增子分類</button></div>
     <div class="subcategory-create wide" id="categoryCreator" hidden><input id="entryNewCategoryName" maxlength="30" placeholder="輸入分類名稱"><button id="saveEntryCategory" type="button">新增並選取</button><button id="cancelEntryCategory" class="inline-add" type="button">取消</button><span id="entryCategoryMessage" role="status"></span></div>
@@ -404,6 +406,22 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   document.getElementById("saveEntrySubcategory").addEventListener("click",addSubcategoryFromEntry);
   document.getElementById("entryNewSubcategoryName").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();addSubcategoryFromEntry();}});
   document.getElementById("entryDate").value=localDate();
+  var amountInput=document.getElementById("amount"),amountKeypad=document.getElementById("amountKeypad");
+  function showAmountKeypad(){if(window.matchMedia("(max-width: 620px)").matches)amountKeypad.classList.add("is-open");}
+  amountInput.addEventListener("focus",showAmountKeypad);
+  amountInput.addEventListener("click",showAmountKeypad);
+  amountKeypad.addEventListener("pointerdown",function(event){event.preventDefault();});
+  amountKeypad.addEventListener("click",function(event){
+    var button=event.target.closest("button");if(!button)return;
+    var value=amountInput.value;
+    if(button.hasAttribute("data-amount-key")){
+      var digit=button.getAttribute("data-amount-key");
+      amountInput.value=(value==="0"?"":value)+digit;
+    }else if(button.getAttribute("data-amount-action")==="clear")amountInput.value="";
+    else if(button.getAttribute("data-amount-action")==="backspace")amountInput.value=value.slice(0,-1);
+    amountInput.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  document.addEventListener("pointerdown",function(event){if(!event.target.closest("#amountField"))amountKeypad.classList.remove("is-open");});
   document.querySelectorAll("[data-date-offset]").forEach(function(button){button.addEventListener("click",function(){
     var date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-Number(button.getAttribute("data-date-offset")));
     document.getElementById("entryDate").value=date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate());
@@ -429,6 +447,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     catch(error){entries.pop();message.textContent="瀏覽器無法保存資料，請檢查儲存空間設定。";return;}
     if(window.moneycountSyncSave)window.moneycountSyncSave(entry);
     this.reset();
+    amountKeypad.classList.remove("is-open");
     document.getElementById("entryDate").value=localDate();
     updateCategories();
     render();
