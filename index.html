@@ -406,9 +406,9 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   document.addEventListener("pointermove",function(event){
     var state=choiceReorderState;if(!state||event.pointerId!==state.pointerId)return;
     if(!state.moved){state.moved=true;state.item.classList.add("is-dragging");}
-    var ownRect=state.item.getBoundingClientRect(),previous=state.item.previousElementSibling,next=state.item.nextElementSibling;
-    if(event.clientX<ownRect.left&&previous&&previous.classList.contains("choice-option"))state.container.insertBefore(state.item,previous);
-    else if(event.clientX>ownRect.right&&next&&next.classList.contains("choice-option"))state.container.insertBefore(state.item,next.nextSibling);
+    var ownRect=state.item.getBoundingClientRect(),previous=state.item.previousElementSibling,next=state.item.nextElementSibling,advanceThreshold=ownRect.left+ownRect.width*.8,reverseThreshold=ownRect.left+ownRect.width*.2;
+    if(event.clientX<reverseThreshold&&previous&&previous.classList.contains("choice-option"))state.container.insertBefore(state.item,previous);
+    else if(event.clientX>advanceThreshold&&next&&next.classList.contains("choice-option"))state.container.insertBefore(state.item,next.nextSibling);
   });
   function finishChoiceReorder(event,cancelled){
     var state=choiceReorderState;if(!state||event.pointerId!==state.pointerId)return;
