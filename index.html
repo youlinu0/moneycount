@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .account button.secondary{background:#edf3ee;color:#315943}
 .account button[hidden]{display:none}
 .ai-panel{margin-top:16px}.ai-panel p{color:#728078;font-size:13px;line-height:1.6}.ai-messages{display:grid;gap:10px;max-height:340px;overflow:auto;margin:12px 0}.ai-message{max-width:90%;padding:11px 13px;border-radius:13px;background:#f1f5f1;white-space:pre-wrap;line-height:1.55}.ai-message.user{justify-self:end;background:#315943;color:white}.ai-form{display:grid;grid-template-columns:1fr auto;gap:9px}.ai-form button,.ai-confirm button{border:0;border-radius:9px;padding:10px 14px;background:#315943;color:white;font:inherit;font-weight:700;cursor:pointer}.ai-form button:disabled,.ai-confirm button:disabled{opacity:.55;cursor:wait}.ai-confirm{border:1px solid #dce4dc;border-radius:12px;padding:12px;margin-top:10px;background:#fbfcfa}.ai-confirm button.cancel{background:#edf3ee;color:#315943;margin-left:7px}.ai-status{min-height:20px;color:#bd6251;font-size:13px}
-@media(max-width:620px){.wrap{padding:22px 14px 40px}header{align-items:flex-start;flex-direction:column}.cards{gap:7px}.card{padding:13px 10px}.card strong{font-size:19px}form{grid-template-columns:1fr}.wide{grid-column:auto}.manager-grid{grid-template-columns:1fr}.manager-row{flex-wrap:wrap}.manager-row .manage-button{flex:1}table th:nth-child(5),table td:nth-child(5){display:none}th,td{padding:10px 5px;font-size:12px}}
+@media(max-width:620px){.wrap{padding:22px 14px 40px}header{align-items:flex-start;flex-direction:column}.cards{gap:7px}.card{padding:13px 10px}.card strong{font-size:19px}form{grid-template-columns:1fr}.wide{grid-column:auto}.manager-grid{grid-template-columns:1fr}.manager-row{flex-wrap:wrap}.manager-row .manage-button{flex:1}table th:nth-child(6),table td:nth-child(6){display:none}th,td{padding:10px 5px;font-size:12px}}
 @media(max-width:620px){#amountField{position:relative}#amount{font-size:20px}.amount-keypad.is-open{display:grid;grid-template-columns:minmax(0,3fr) minmax(48px,1fr);gap:9px;margin-top:10px}.amount-number-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.amount-operation-keys{display:grid;grid-template-rows:repeat(4,1fr);gap:9px}.amount-keypad button{height:58px;border:1px solid #dce4dc;border-radius:12px;background:#f5f8f5;color:#25352d;font:700 26px/1 system-ui,-apple-system,"Noto Sans TC",sans-serif;touch-action:manipulation}.amount-operation-keys button{height:auto;font-size:22px;color:#315943;background:#e8f0e9}.amount-keypad .amount-equals{grid-column:1/-1;height:48px}.amount-keypad button:active{background:#dfeae0;transform:scale(.98)}.amount-keypad button[data-amount-action]{font-size:15px;color:#315943;background:#edf3ee}}
 </style>
 </head>
@@ -69,8 +69,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     <label id="amountField">金額（數字）<input id="amount" type="text" inputmode="none" autocomplete="off" required placeholder="點此輸入金額"><div id="amountKeypad" class="amount-keypad" aria-label="金額數字鍵盤"><div class="amount-number-keys"><button type="button" data-amount-key="1">1</button><button type="button" data-amount-key="2">2</button><button type="button" data-amount-key="3">3</button><button type="button" data-amount-key="4">4</button><button type="button" data-amount-key="5">5</button><button type="button" data-amount-key="6">6</button><button type="button" data-amount-key="7">7</button><button type="button" data-amount-key="8">8</button><button type="button" data-amount-key="9">9</button><button type="button" data-amount-action="clear">清除</button><button type="button" data-amount-key="0">0</button><button type="button" data-amount-action="backspace" aria-label="退格">⌫</button></div><div class="amount-operation-keys" aria-label="四則運算"><button type="button" data-amount-operator="+" aria-label="加">＋</button><button type="button" data-amount-operator="-" aria-label="減">−</button><button type="button" data-amount-operator="*" aria-label="乘">×</button><button type="button" data-amount-operator="/" aria-label="除">÷</button></div><button type="button" class="amount-equals" data-amount-action="equals" aria-label="計算結果">＝</button></div></label>
     <div class="entry-choice-field"><span class="field-caption">分類</span><div class="entry-choice-row"><div id="categoryChoices" class="choice-list" role="group" aria-label="分類選項，可左右滑動" tabindex="0"><button id="showCategoryCreator" class="inline-add" data-choice-add type="button">＋新增</button></div><select id="category" hidden></select></div></div>
     <div class="entry-choice-field"><span class="field-caption">子分類</span><div class="entry-choice-row"><div id="subcategoryChoices" class="choice-list" role="group" aria-label="子分類選項，可左右滑動" tabindex="0"><button id="showSubcategoryCreator" class="inline-add" data-choice-add type="button">＋新增</button></div><select id="subcategory" hidden></select></div></div>
+    <div class="entry-choice-field wide"><span class="field-caption">付款方式（選填）</span><div class="entry-choice-row"><div id="paymentMethodChoices" class="choice-list" role="group" aria-label="付款方式，可左右滑動" tabindex="0"><button id="showPaymentCreator" class="inline-add" data-choice-add type="button">＋新增</button></div><select id="paymentMethod" hidden></select></div></div>
     <div class="subcategory-create wide" id="categoryCreator" hidden><input id="entryNewCategoryName" maxlength="30" placeholder="輸入分類名稱"><button id="saveEntryCategory" type="button">新增並選取</button><button id="cancelEntryCategory" class="inline-add" type="button">取消</button><span id="entryCategoryMessage" role="status"></span></div>
     <div class="subcategory-create wide" id="subcategoryCreator" hidden><input id="entryNewSubcategoryName" maxlength="30" placeholder="輸入子分類名稱"><button id="saveEntrySubcategory" type="button">新增並選取</button><button id="cancelEntrySubcategory" class="inline-add" type="button">取消</button><span id="entrySubcategoryMessage" role="status"></span></div>
+    <div class="subcategory-create wide" id="paymentCreator" hidden><input id="entryNewPaymentName" maxlength="30" placeholder="輸入付款方式"><button id="saveEntryPayment" type="button">新增並選取</button><button id="cancelEntryPayment" class="inline-add" type="button">取消</button><span id="entryPaymentMessage" role="status"></span></div>
     <div class="entry-date-field"><label for="entryDate">日期</label><input id="entryDate" type="date" required><div class="date-quick-picks"><button type="button" data-date-offset="0">今天</button><button type="button" data-date-offset="1">昨天</button><button type="button" data-date-offset="2">前天</button></div></div>
     <details id="noteDetails" class="note-details wide"><summary>新增備註（選填）</summary><label for="note">備註內容<input id="note" maxlength="120" placeholder="例如 午餐、薪水"></label></details>
     <button class="submit wide" type="submit">加入記錄</button>
@@ -83,7 +85,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   <h2>收支紀錄</h2>
   <p class="hint">依日期分組排列；點選日期欄位即可修改，選擇新日期後會自動儲存。</p>
   <div style="overflow-x:auto">
-    <table><thead><tr><th>日期</th><th>類型</th><th>分類</th><th>子分類</th><th>備註</th><th class="amount">金額</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <table><thead><tr><th>日期</th><th>類型</th><th>分類</th><th>子分類</th><th>付款方式</th><th>備註</th><th class="amount">金額</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   </div>
 </section>
 <section class="ai-panel" aria-labelledby="aiTitle">
@@ -110,30 +112,32 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   var pieSelectedCategory=null;
   var pieSegmentsForClick=[];
   var defaultCategories={expense:["飲食","交通","生活","購物","娛樂","其他"],income:["薪水","獎金","禮金","其他"]};
+  var defaultPaymentMethods=["現金","轉帳","信用卡"];
   var categoryMap=defaultCategories;
   var subcategoryMap={expense:{},income:{}};
+  var paymentMethods=defaultPaymentMethods.slice();
   loadCategorySettings();
   var entries=readEntries();
   window.moneycountGetEntries=function(){return entries.slice();};
-  window.moneycountGetCategorySettings=function(){return {categories:categoryMap,subcategories:subcategoryMap};};
+  window.moneycountGetCategorySettings=function(){return {categories:categoryMap,subcategories:subcategoryMap,paymentMethods:paymentMethods};};
   window.moneycountApplyCloudEntries=function(items){entries=items;saveEntries();render();};
   window.moneycountApplyCloudSettings=function(value){
     var settings=normalizeCategorySettings(value);
-    categoryMap=settings.categories;subcategoryMap=settings.subcategories;
+    categoryMap=settings.categories;subcategoryMap=settings.subcategories;paymentMethods=settings.paymentMethods;
     try{localStorage.setItem(CATEGORY_KEY,JSON.stringify(settings));}catch(error){}
     updateCategories();renderDistribution();render();
   };
   window.moneycountApplyAiChange=function(change){
     var current,updated;
     if(change.type==="add"){
-      updated={id:Date.now()+Math.floor(Math.random()*1000),kind:change.entry.kind,amount:change.entry.amount,category:change.entry.category,subcategory:change.entry.subcategory||"",date:change.entry.date,note:change.entry.note||""};
+      updated={id:Date.now()+Math.floor(Math.random()*1000),kind:change.entry.kind,amount:change.entry.amount,category:change.entry.category,subcategory:change.entry.subcategory||"",paymentMethod:change.entry.paymentMethod||"",date:change.entry.date,note:change.entry.note||""};
       entries.push(updated);
       try{saveEntries();}catch(error){entries.pop();throw error;}
       if(window.moneycountSyncSave)window.moneycountSyncSave(updated);
     }else if(change.type==="update"){
       current=entries.find(function(item){return Number(item.id)===Number(change.id);});
       if(!current)throw new Error("找不到要修改的那筆記錄，請重新詢問。");
-      updated={id:current.id,kind:change.entry.kind,amount:change.entry.amount,category:change.entry.category,subcategory:change.entry.subcategory||"",date:change.entry.date,note:change.entry.note||""};
+      updated={id:current.id,kind:change.entry.kind,amount:change.entry.amount,category:change.entry.category,subcategory:change.entry.subcategory||"",paymentMethod:change.entry.paymentMethod!==undefined?change.entry.paymentMethod:(current.paymentMethod||""),date:change.entry.date,note:change.entry.note||""};
       var index=entries.indexOf(current);entries[index]=updated;
       try{saveEntries();}catch(error){entries[index]=current;throw error;}
       if(window.moneycountSyncSave)window.moneycountSyncSave(updated);
@@ -153,7 +157,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   }
   function saveEntries(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(entries)); }
   function normalizeCategorySettings(value){
-    var result={categories:{expense:[],income:[]},subcategories:{expense:{},income:{}}};
+    var result={categories:{expense:[],income:[]},subcategories:{expense:{},income:{}},paymentMethods:[]};
+    var methodSource=value&&Array.isArray(value.paymentMethods)?value.paymentMethods:defaultPaymentMethods;
+    methodSource.forEach(function(name){if(typeof name==="string"&&name.trim()&&name.length<=30&&result.paymentMethods.indexOf(name)<0)result.paymentMethods.push(name);});
+    if(!result.paymentMethods.length)result.paymentMethods=defaultPaymentMethods.slice();
     ["expense","income"].forEach(function(kind){
       var source=value&&value.categories&&Array.isArray(value.categories[kind])?value.categories[kind]:defaultCategories[kind];
       source.forEach(function(name){if(typeof name==="string"&&name.trim()&&name.length<=30&&result.categories[kind].indexOf(name)<0)result.categories[kind].push(name);});
@@ -167,11 +174,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     return result;
   }
   function loadCategorySettings(){
-    try{var saved=JSON.parse(localStorage.getItem(CATEGORY_KEY)||"null");if(saved){var normalized=normalizeCategorySettings(saved);categoryMap=normalized.categories;subcategoryMap=normalized.subcategories;}}
-    catch(error){categoryMap={expense:defaultCategories.expense.slice(),income:defaultCategories.income.slice()};subcategoryMap={expense:{},income:{}};}
+    try{var saved=JSON.parse(localStorage.getItem(CATEGORY_KEY)||"null");if(saved){var normalized=normalizeCategorySettings(saved);categoryMap=normalized.categories;subcategoryMap=normalized.subcategories;paymentMethods=normalized.paymentMethods;}}
+    catch(error){categoryMap={expense:defaultCategories.expense.slice(),income:defaultCategories.income.slice()};subcategoryMap={expense:{},income:{}};paymentMethods=defaultPaymentMethods.slice();}
   }
   function persistCategorySettings(){
-    var settings={categories:categoryMap,subcategories:subcategoryMap};
+    var settings={categories:categoryMap,subcategories:subcategoryMap,paymentMethods:paymentMethods};
     try{localStorage.setItem(CATEGORY_KEY,JSON.stringify(settings));}
     catch(error){document.getElementById("settingsMessage").textContent="本機儲存空間不足，這次變更沒有儲存。";return false;}
     if(window.moneycountSyncSettings)window.moneycountSyncSettings(settings);
@@ -180,10 +187,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     return true;
   }
   function changeCategorySettings(change){
-    var before=JSON.parse(JSON.stringify({categories:categoryMap,subcategories:subcategoryMap}));
+    var before=JSON.parse(JSON.stringify({categories:categoryMap,subcategories:subcategoryMap,paymentMethods:paymentMethods}));
     change();
     if(persistCategorySettings())return true;
-    categoryMap=before.categories;subcategoryMap=before.subcategories;
+    categoryMap=before.categories;subcategoryMap=before.subcategories;paymentMethods=before.paymentMethods;
     updateCategories();renderDistribution();render();
     return false;
   }
@@ -206,6 +213,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     if(categoryMap[kind].indexOf(previous)>=0)category.value=previous;
     renderEntryCategoryChoices();
     updateEntrySubcategories();
+    updatePaymentMethodChoices();
   }
   function renderChoiceOptions(container,options,selected,pickAttribute,deleteAttribute){
     var addButton=container.querySelector("[data-choice-add]");
@@ -230,6 +238,13 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     if(names.indexOf(previous)>=0)select.value=previous;
     var options=[{value:"",label:"無",deletable:false}].concat(names.map(function(name){return {value:name,label:name,deletable:true};}));
     renderChoiceOptions(document.getElementById("subcategoryChoices"),options,select.value,"data-pick-subcategory","data-delete-subcategory");
+  }
+  function updatePaymentMethodChoices(){
+    var select=document.getElementById("paymentMethod"),previous=select.value;
+    select.innerHTML='<option value="">不指定</option>'+paymentMethods.map(function(name){return '<option value="'+escapeHtml(name)+'">'+escapeHtml(name)+"</option>";}).join("");
+    if(paymentMethods.indexOf(previous)>=0)select.value=previous;
+    var options=[{value:"",label:"不指定",deletable:false}].concat(paymentMethods.map(function(name){return {value:name,label:name,deletable:true};}));
+    renderChoiceOptions(document.getElementById("paymentMethodChoices"),options,select.value,"data-pick-payment","data-delete-payment");
   }
   function renderDistribution(){
     var previousMonth=new Date(selectedMonth);previousMonth.setMonth(previousMonth.getMonth()-1);
@@ -327,7 +342,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     renderDistribution();
     var rows=document.getElementById("rows");
     if(!visible.length){
-      rows.innerHTML='<tr><td colspan="7" class="empty">這個月還沒有記錄</td></tr>';
+      rows.innerHTML='<tr><td colspan="8" class="empty">這個月還沒有記錄</td></tr>';
       return;
     }
     var sorted=visible.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;}),html="",groupDate=null,dayIncome=0,dayExpense=0,dayRows="";
@@ -336,13 +351,13 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
       var parts=groupDate.split("-").map(Number),dateObject=new Date(parts[0],parts[1]-1,parts[2]),weekdays=["日","一","二","三","四","五","六"],totals="";
       if(dayIncome)totals+="<span class='day-total-income'>收入 "+formatMoney(dayIncome)+"</span>";
       if(dayExpense)totals+="<span class='day-total-expense'>支出 "+formatMoney(dayExpense)+"</span>";
-      html+="<tr class='date-group-row'><td colspan='7'><div class='date-group-content'><span class='date-group-title'>"+escapeHtml(groupDate)+"　星期"+weekdays[dateObject.getDay()]+"</span><span class='date-group-totals'>"+(totals||"<span>當日無收支</span>")+"</span></div></td></tr>"+dayRows;
+      html+="<tr class='date-group-row'><td colspan='8'><div class='date-group-content'><span class='date-group-title'>"+escapeHtml(groupDate)+"　星期"+weekdays[dateObject.getDay()]+"</span><span class='date-group-totals'>"+(totals||"<span>當日無收支</span>")+"</span></div></td></tr>"+dayRows;
     }
     sorted.forEach(function(item){
       if(item.date!==groupDate){flushDay();groupDate=item.date;dayIncome=0;dayExpense=0;dayRows="";}
       if(item.kind==="income")dayIncome+=Number(item.amount||0);else dayExpense+=Number(item.amount||0);
       dayRows+="<tr><td class='editable-cell' data-edit-field='date' data-id='"+item.id+"' title='點擊修改日期'>"+escapeHtml(item.date)+"</td><td class='editable-cell' data-edit-field='kind' data-id='"+item.id+"' title='點擊修改'>"+(item.kind==="income"?"收入":"支出")+"</td><td class='editable-cell' data-edit-field='category' data-id='"+item.id+"' title='點擊修改'>"+
-        escapeHtml(item.category)+"</td><td class='editable-cell' data-edit-field='subcategory' data-id='"+item.id+"' title='點擊修改'>"+escapeHtml(item.subcategory||"—")+"</td><td class='editable-cell' data-edit-field='note' data-id='"+item.id+"' title='點擊修改'>"+escapeHtml(item.note||"—")+"</td><td class='editable-cell amount "+
+        escapeHtml(item.category)+"</td><td class='editable-cell' data-edit-field='subcategory' data-id='"+item.id+"' title='點擊修改'>"+escapeHtml(item.subcategory||"—")+"</td><td class='editable-cell' data-edit-field='paymentMethod' data-id='"+item.id+"' title='點擊修改'>"+escapeHtml(item.paymentMethod||"—")+"</td><td class='editable-cell' data-edit-field='note' data-id='"+item.id+"' title='點擊修改'>"+escapeHtml(item.note||"—")+"</td><td class='editable-cell amount "+
         (item.kind==="income"?"income":"expense")+"' data-edit-field='amount' data-id='"+item.id+"' title='點擊修改'>"+(item.kind==="income"?"+":"−")+formatMoney(item.amount)+
         "</td><td><button class='delete' type='button' data-action='delete' data-id='"+item.id+"'>刪除</button></td></tr>";
     });
@@ -419,9 +434,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     var ordered=Array.prototype.map.call(state.container.querySelectorAll(".choice-option"),function(item){return item.dataset.choiceValue;}).filter(function(value){return value!=="";});
     var kind=document.getElementById("kind").value,category=document.getElementById("category").value,currentOrder;
     if(state.container.id==="categoryChoices")currentOrder=categoryMap[kind];
-    else currentOrder=subcategoryMap[kind][category]||[];
+    else if(state.container.id==="subcategoryChoices")currentOrder=subcategoryMap[kind][category]||[];
+    else currentOrder=paymentMethods;
     if(ordered.length!==currentOrder.length||ordered.every(function(value,index){return value===currentOrder[index];})){renderEntryCategoryChoices();updateEntrySubcategories();return;}
-    changeCategorySettings(function(){if(state.container.id==="categoryChoices")categoryMap[kind]=ordered;else subcategoryMap[kind][category]=ordered;});
+    changeCategorySettings(function(){if(state.container.id==="categoryChoices")categoryMap[kind]=ordered;else if(state.container.id==="subcategoryChoices")subcategoryMap[kind][category]=ordered;else paymentMethods=ordered;});
   }
   document.addEventListener("pointerup",function(event){finishChoiceReorder(event,false);});
   document.addEventListener("pointercancel",function(event){finishChoiceReorder(event,true);});
@@ -444,6 +460,24 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   }
   document.getElementById("saveEntrySubcategory").addEventListener("click",addSubcategoryFromEntry);
   document.getElementById("entryNewSubcategoryName").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();addSubcategoryFromEntry();}});
+  document.getElementById("showPaymentCreator").addEventListener("click",function(){document.getElementById("paymentCreator").hidden=false;document.getElementById("entryPaymentMessage").textContent="";document.getElementById("entryNewPaymentName").focus();});
+  document.getElementById("cancelEntryPayment").addEventListener("click",function(){document.getElementById("paymentCreator").hidden=true;document.getElementById("entryNewPaymentName").value="";});
+  function addPaymentMethodFromEntry(){
+    var name=document.getElementById("entryNewPaymentName").value.trim(),message=document.getElementById("entryPaymentMessage");
+    if(!name){message.textContent="請輸入付款方式。";return;}
+    if(paymentMethods.indexOf(name)>=0){message.textContent="這個付款方式已經存在。";return;}
+    if(!changeCategorySettings(function(){paymentMethods.push(name);})){message.textContent="儲存失敗，付款方式沒有新增。";return;}
+    document.getElementById("paymentMethod").value=name;updatePaymentMethodChoices();
+    document.getElementById("entryNewPaymentName").value="";document.getElementById("paymentCreator").hidden=true;
+    message.textContent="已新增並選取「"+name+"」。";
+  }
+  document.getElementById("saveEntryPayment").addEventListener("click",addPaymentMethodFromEntry);
+  document.getElementById("entryNewPaymentName").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();addPaymentMethodFromEntry();}});
+  document.getElementById("paymentMethodChoices").addEventListener("click",function(event){
+    var remove=event.target.closest("button[data-delete-payment]"),pick=event.target.closest("button[data-pick-payment]"),message=document.getElementById("message");
+    if(remove){var name=remove.getAttribute("data-delete-payment");if(paymentMethods.length<=1){message.textContent="至少要保留一種付款方式。";return;}if(!changeCategorySettings(function(){paymentMethods=paymentMethods.filter(function(item){return item!==name;});})){message.textContent="儲存失敗，付款方式沒有刪除。";return;}message.textContent="付款方式已刪除；既有紀錄仍保留。";return;}
+    if(pick){document.getElementById("paymentMethod").value=pick.getAttribute("data-pick-payment");updatePaymentMethodChoices();}
+  });
   document.getElementById("entryDate").value=localDate();
   var amountInput=document.getElementById("amount"),amountKeypad=document.getElementById("amountKeypad"),amountWasEvaluated=false;
   function showAmountKeypad(){if(window.matchMedia("(max-width: 620px)").matches)amountKeypad.classList.add("is-open");}
@@ -497,6 +531,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
       amount:amount,
       category:document.getElementById("category").value,
       subcategory:document.getElementById("subcategory").value,
+      paymentMethod:document.getElementById("paymentMethod").value,
       date:document.getElementById("entryDate").value,
       note:document.getElementById("note").value.trim()
     };
@@ -529,6 +564,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     }else if(field==="kind"&&["income","expense"].indexOf(value)<0){render();return;}
     else if(field==="category"&&categoryMap[current.kind].indexOf(value)<0){message.textContent="請選擇有效分類。";render();return;}
     else if(field==="subcategory"&&value&&((subcategoryMap[current.kind]&&subcategoryMap[current.kind][current.category])||[]).indexOf(value)<0){message.textContent="請選擇有效子分類。";render();return;}
+    else if(field==="paymentMethod"&&value&&paymentMethods.indexOf(value)<0){message.textContent="請選擇有效付款方式。";render();return;}
     else if(field==="note")value=value.trim();
     updated[field]=value;
     if(field==="category"&&((subcategoryMap[current.kind]&&subcategoryMap[current.kind][value])||[]).indexOf(updated.subcategory||"")<0)updated.subcategory="";
@@ -555,7 +591,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
       editor.value=field==="note"?current.note||"":current[field];
     }else{
       editor=document.createElement("select");editor.className="cell-editor";
-      options=field==="kind"?[{value:"expense",label:"支出"},{value:"income",label:"收入"}]:field==="category"?categoryMap[current.kind].map(function(name){return {value:name,label:name};}):[{value:"",label:"無"}].concat(((subcategoryMap[current.kind]&&subcategoryMap[current.kind][current.category])||[]).map(function(name){return {value:name,label:name};}));
+      options=field==="kind"?[{value:"expense",label:"支出"},{value:"income",label:"收入"}]:field==="category"?categoryMap[current.kind].map(function(name){return {value:name,label:name};}):field==="subcategory"?[{value:"",label:"無"}].concat(((subcategoryMap[current.kind]&&subcategoryMap[current.kind][current.category])||[]).map(function(name){return {value:name,label:name};})): [{value:"",label:"不指定"}].concat(paymentMethods.map(function(name){return {value:name,label:name};}));
       options.forEach(function(option){var node=document.createElement("option");node.value=option.value;node.textContent=option.label;editor.appendChild(node);});
       editor.value=current[field];
     }
