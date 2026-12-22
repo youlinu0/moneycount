@@ -69,11 +69,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     <label id="amountField">金額（數字）<input id="amount" type="text" inputmode="none" autocomplete="off" required placeholder="點此輸入金額"><div id="amountKeypad" class="amount-keypad" aria-label="金額數字鍵盤"><div class="amount-number-keys"><button type="button" data-amount-key="1">1</button><button type="button" data-amount-key="2">2</button><button type="button" data-amount-key="3">3</button><button type="button" data-amount-key="4">4</button><button type="button" data-amount-key="5">5</button><button type="button" data-amount-key="6">6</button><button type="button" data-amount-key="7">7</button><button type="button" data-amount-key="8">8</button><button type="button" data-amount-key="9">9</button><button type="button" data-amount-action="clear">清除</button><button type="button" data-amount-key="0">0</button><button type="button" data-amount-action="backspace" aria-label="退格">⌫</button></div><div class="amount-operation-keys" aria-label="四則運算"><button type="button" data-amount-operator="+" aria-label="加">＋</button><button type="button" data-amount-operator="-" aria-label="減">−</button><button type="button" data-amount-operator="*" aria-label="乘">×</button><button type="button" data-amount-operator="/" aria-label="除">÷</button></div><button type="button" class="amount-equals" data-amount-action="equals" aria-label="計算結果">＝</button></div></label>
     <div class="entry-choice-field"><span class="field-caption">分類</span><div class="entry-choice-row"><div id="categoryChoices" class="choice-list" role="group" aria-label="分類選項，可左右滑動" tabindex="0"><button id="showCategoryCreator" class="inline-add" data-choice-add type="button">＋新增</button></div><select id="category" hidden></select></div></div>
     <div class="entry-choice-field"><span class="field-caption">子分類</span><div class="entry-choice-row"><div id="subcategoryChoices" class="choice-list" role="group" aria-label="子分類選項，可左右滑動" tabindex="0"><button id="showSubcategoryCreator" class="inline-add" data-choice-add type="button">＋新增</button></div><select id="subcategory" hidden></select></div></div>
-    <details id="paymentMethodDetails" class="note-details wide"><summary id="paymentMethodSummary">付款方式（選填）</summary><label for="paymentMethod">選擇付款方式<select id="paymentMethod"></select></label><button id="showPaymentCreator" class="inline-add" type="button">＋新增付款方式</button></details>
     <div class="subcategory-create wide" id="categoryCreator" hidden><input id="entryNewCategoryName" maxlength="30" placeholder="輸入分類名稱"><button id="saveEntryCategory" type="button">新增並選取</button><button id="cancelEntryCategory" class="inline-add" type="button">取消</button><span id="entryCategoryMessage" role="status"></span></div>
     <div class="subcategory-create wide" id="subcategoryCreator" hidden><input id="entryNewSubcategoryName" maxlength="30" placeholder="輸入子分類名稱"><button id="saveEntrySubcategory" type="button">新增並選取</button><button id="cancelEntrySubcategory" class="inline-add" type="button">取消</button><span id="entrySubcategoryMessage" role="status"></span></div>
     <div class="subcategory-create wide" id="paymentCreator" hidden><input id="entryNewPaymentName" maxlength="30" placeholder="輸入付款方式"><button id="saveEntryPayment" type="button">新增並選取</button><button id="cancelEntryPayment" class="inline-add" type="button">取消</button><span id="entryPaymentMessage" role="status"></span></div>
     <div class="entry-date-field"><label for="entryDate">日期</label><input id="entryDate" type="date" required><div class="date-quick-picks"><button type="button" data-date-offset="0">今天</button><button type="button" data-date-offset="1">昨天</button><button type="button" data-date-offset="2">前天</button></div></div>
+    <details id="paymentMethodDetails" class="note-details wide"><summary id="paymentMethodSummary">付款方式：現金</summary><label for="paymentMethod">選擇付款方式<select id="paymentMethod" required></select></label><button id="showPaymentCreator" class="inline-add" type="button">＋新增付款方式</button></details>
     <details id="noteDetails" class="note-details wide"><summary>新增備註（選填）</summary><label for="note">備註內容<input id="note" maxlength="120" placeholder="例如 午餐、薪水"></label></details>
     <button class="submit wide" type="submit">加入記錄</button>
     <div class="wide" id="settingsMessage" role="status"></div>
@@ -130,7 +130,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   window.moneycountApplyAiChange=function(change){
     var current,updated;
     if(change.type==="add"){
-      updated={id:Date.now()+Math.floor(Math.random()*1000),kind:change.entry.kind,amount:change.entry.amount,category:change.entry.category,subcategory:change.entry.subcategory||"",paymentMethod:change.entry.paymentMethod||"",date:change.entry.date,note:change.entry.note||""};
+      updated={id:Date.now()+Math.floor(Math.random()*1000),kind:change.entry.kind,amount:change.entry.amount,category:change.entry.category,subcategory:change.entry.subcategory||"",paymentMethod:change.entry.paymentMethod||"現金",date:change.entry.date,note:change.entry.note||""};
       entries.push(updated);
       try{saveEntries();}catch(error){entries.pop();throw error;}
       if(window.moneycountSyncSave)window.moneycountSyncSave(updated);
@@ -241,9 +241,9 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   }
   function updatePaymentMethodChoices(){
     var select=document.getElementById("paymentMethod"),previous=select.value;
-    select.innerHTML='<option value="">不指定</option>'+paymentMethods.map(function(name){return '<option value="'+escapeHtml(name)+'">'+escapeHtml(name)+"</option>";}).join("");
-    if(paymentMethods.indexOf(previous)>=0)select.value=previous;
-    document.getElementById("paymentMethodSummary").textContent=select.value?"付款方式："+select.value:"付款方式（選填）";
+    select.innerHTML=paymentMethods.map(function(name){return '<option value="'+escapeHtml(name)+'">'+escapeHtml(name)+"</option>";}).join("");
+    select.value=paymentMethods.indexOf(previous)>=0?previous:(paymentMethods.indexOf("現金")>=0?"現金":paymentMethods[0]);
+    document.getElementById("paymentMethodSummary").textContent="付款方式："+select.value;
   }
   function renderDistribution(){
     var previousMonth=new Date(selectedMonth);previousMonth.setMonth(previousMonth.getMonth()-1);
@@ -558,7 +558,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     }else if(field==="kind"&&["income","expense"].indexOf(value)<0){render();return;}
     else if(field==="category"&&categoryMap[current.kind].indexOf(value)<0){message.textContent="請選擇有效分類。";render();return;}
     else if(field==="subcategory"&&value&&((subcategoryMap[current.kind]&&subcategoryMap[current.kind][current.category])||[]).indexOf(value)<0){message.textContent="請選擇有效子分類。";render();return;}
-    else if(field==="paymentMethod"&&value&&paymentMethods.indexOf(value)<0){message.textContent="請選擇有效付款方式。";render();return;}
+    else if(field==="paymentMethod"&&paymentMethods.indexOf(value)<0){message.textContent="請選擇有效付款方式。";render();return;}
     else if(field==="note")value=value.trim();
     updated[field]=value;
     if(field==="category"&&((subcategoryMap[current.kind]&&subcategoryMap[current.kind][value])||[]).indexOf(updated.subcategory||"")<0)updated.subcategory="";
@@ -585,9 +585,9 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
       editor.value=field==="note"?current.note||"":current[field];
     }else{
       editor=document.createElement("select");editor.className="cell-editor";
-      options=field==="kind"?[{value:"expense",label:"支出"},{value:"income",label:"收入"}]:field==="category"?categoryMap[current.kind].map(function(name){return {value:name,label:name};}):field==="subcategory"?[{value:"",label:"無"}].concat(((subcategoryMap[current.kind]&&subcategoryMap[current.kind][current.category])||[]).map(function(name){return {value:name,label:name};})): [{value:"",label:"不指定"}].concat(paymentMethods.map(function(name){return {value:name,label:name};}));
+      options=field==="kind"?[{value:"expense",label:"支出"},{value:"income",label:"收入"}]:field==="category"?categoryMap[current.kind].map(function(name){return {value:name,label:name};}):field==="subcategory"?[{value:"",label:"無"}].concat(((subcategoryMap[current.kind]&&subcategoryMap[current.kind][current.category])||[]).map(function(name){return {value:name,label:name};})):paymentMethods.map(function(name){return {value:name,label:name};});
       options.forEach(function(option){var node=document.createElement("option");node.value=option.value;node.textContent=option.label;editor.appendChild(node);});
-      editor.value=current[field];
+      editor.value=field==="paymentMethod"?(current.paymentMethod||"現金"):current[field];
     }
     cell.setAttribute("data-editing","true");cell.replaceChildren(editor);editor.focus();
     editor.addEventListener("keydown",function(keyEvent){
