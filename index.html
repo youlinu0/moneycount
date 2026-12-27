@@ -37,6 +37,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .amount-keypad{display:none}
 .calendar-legend-item span:last-child{white-space:nowrap}
 .hint{font-size:12px;color:#87928a;margin:10px 0 0}
+.daily-actions{justify-content:flex-end}.daily-actions .daily-delete{color:#a64e40}.daily-actions button:last-child:not(.daily-delete){color:#315943}.daily-editor textarea{border:1px solid #dce4dc;border-radius:9px;padding:10px;color:inherit}.daily-editor .daily-actions{margin-top:8px}
 .daily-form{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px}.daily-form textarea{width:100%;min-height:90px;padding:11px;border:1px solid #dce4dc;border-radius:9px;font:inherit;color:inherit;resize:vertical}.daily-group{margin-top:20px}.daily-group h3{margin:0;background:#f1f5f1;color:#315943;padding:10px 12px;font-size:15px}.daily-note{padding:13px 4px;border-bottom:1px solid #edf0ec}.daily-note-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 10px}.daily-note-meta{font-size:12px;color:#748078}.daily-actions{display:flex;gap:8px}.daily-actions button{border:0;background:#edf3ee;color:#315943;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}.daily-actions button:last-child{color:#a64e40}.daily-editor{margin:8px 0}.daily-editor textarea{width:100%;min-height:80px;font:inherit}.daily-editor input{margin:6px 0}.daily-editor button{margin-right:6px}@media(max-width:620px){.screen-tabs{gap:5px}.screen-tabs button{padding:10px 4px;font-size:12px}.daily-form{grid-template-columns:1fr}}
 
 .account{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
@@ -191,22 +192,24 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
       var heading=document.createElement("h3");heading.textContent=date;group.appendChild(heading);
       notes.forEach(function(note){
         var article=document.createElement("article");article.className="daily-note";
-        var meta=document.createElement("div");meta.className="daily-note-meta";meta.textContent=new Date(note.createdAt).toLocaleString("zh-TW",{hour:"2-digit",minute:"2-digit"});
         var body=document.createElement("p");body.className="daily-note-text";body.textContent=note.text;
         var actions=document.createElement("div");actions.className="daily-actions";
         var edit=document.createElement("button");edit.type="button";edit.textContent="修改";
-        var remove=document.createElement("button");remove.type="button";remove.textContent="刪除";
+        var remove=document.createElement("button");remove.type="button";remove.className="daily-delete";remove.textContent="刪除";
         edit.addEventListener("click",function(){
           var editor=document.createElement("form");editor.className="daily-editor";
           var dateInput=document.createElement("input");dateInput.type="date";dateInput.required=true;dateInput.value=note.date;dateInput.setAttribute("aria-label","留言日期");
           var input=document.createElement("textarea");input.required=true;input.maxLength=2000;input.value=note.text;input.setAttribute("aria-label","留言內容");
           var save=document.createElement("button");save.type="submit";save.textContent="儲存";
           var cancel=document.createElement("button");cancel.type="button";cancel.textContent="取消";cancel.addEventListener("click",renderDaily);
-          editor.append(dateInput,input,save,cancel);article.replaceChildren(editor);input.focus();
+          var deleteInEditor=document.createElement("button");deleteInEditor.type="button";deleteInEditor.className="daily-delete";deleteInEditor.textContent="刪除";
+          deleteInEditor.addEventListener("click",function(){if(window.confirm("確定刪除這則留言嗎？"))changeDaily(note,true);});
+          var editorActions=document.createElement("div");editorActions.className="daily-actions";editorActions.append(save,cancel,deleteInEditor);
+          editor.append(dateInput,input,editorActions);article.replaceChildren(editor);input.focus();
           editor.addEventListener("submit",function(event){event.preventDefault();var value=input.value.trim();if(!value){input.focus();return;}var updated=Object.assign({},note,{date:dateInput.value,text:value,updatedAt:Date.now()});changeDaily(updated,false);});
         });
         remove.addEventListener("click",function(){if(window.confirm("確定刪除這則留言嗎？"))changeDaily(note,true);});
-        actions.append(edit,remove);article.append(meta,body,actions);group.appendChild(article);
+        actions.append(edit,remove);article.append(body,actions);group.appendChild(article);
       });list.appendChild(group);
     });
   }
@@ -450,7 +453,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     event.preventDefault();var input=document.getElementById("dailyText"),date=document.getElementById("dailyDate").value,value=input.value.trim();
     if(!date||!value){input.focus();return;}
     var id=typeof crypto.randomUUID==="function"?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
-    if(changeDaily({id:id,date:date,text:value,createdAt:Date.now()},false))input.value="";
+    if(changeDaily({id:id,date:date,text:value,createdAt:Date.now()},false)){input.value="";document.getElementById("dailyDate").value=localDate();}
   });
   document.getElementById("expensePie").addEventListener("click",function(event){
     if(pieSelectedCategory){pieSelectedCategory=null;renderDistribution();return;}
