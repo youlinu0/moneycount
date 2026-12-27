@@ -37,6 +37,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .amount-keypad{display:none}
 .calendar-legend-item span:last-child{white-space:nowrap}
 .hint{font-size:12px;color:#87928a;margin:10px 0 0}
+.daily-form{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px}.daily-form textarea{width:100%;min-height:90px;padding:11px;border:1px solid #dce4dc;border-radius:9px;font:inherit;color:inherit;resize:vertical}.daily-group{margin-top:20px}.daily-group h3{margin:0;background:#f1f5f1;color:#315943;padding:10px 12px;font-size:15px}.daily-note{padding:13px 4px;border-bottom:1px solid #edf0ec}.daily-note-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 10px}.daily-note-meta{font-size:12px;color:#748078}.daily-actions{display:flex;gap:8px}.daily-actions button{border:0;background:#edf3ee;color:#315943;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}.daily-actions button:last-child{color:#a64e40}.daily-editor{margin:8px 0}.daily-editor textarea{width:100%;min-height:80px;font:inherit}.daily-editor input{margin:6px 0}.daily-editor button{margin-right:6px}@media(max-width:620px){.screen-tabs{gap:5px}.screen-tabs button{padding:10px 4px;font-size:12px}.daily-form{grid-template-columns:1fr}}
 
 .account{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
 .account span{font-size:12px;color:#68766d}
@@ -55,7 +56,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   <div class="month"><button id="prev" aria-label="上個月">‹</button><span id="monthLabel"></span><button id="next" aria-label="下個月">›</button></div>
   <div class="account"><span id="authStatus">尚未登入</span><button id="loginButton" type="button">Google 登入</button><button id="logoutButton" class="secondary" type="button" hidden>登出</button></div>
 </header>
-<nav class="screen-tabs" aria-label="頁面切換"><button id="ledgerTab" class="active" type="button" aria-controls="ledgerScreen" aria-selected="true">記帳</button><button id="recordsTab" type="button" aria-controls="recordsScreen" aria-selected="false">收支紀錄</button><button id="reportTab" type="button" aria-controls="reportScreen" aria-selected="false">月支出分布</button></nav>
+<nav class="screen-tabs" aria-label="頁面切換"><button id="ledgerTab" class="active" type="button" aria-controls="ledgerScreen" aria-selected="true">記帳</button><button id="recordsTab" type="button" aria-controls="recordsScreen" aria-selected="false">收支紀錄</button><button id="reportTab" type="button" aria-controls="reportScreen" aria-selected="false">月支出分布</button><button id="dailyTab" type="button" aria-controls="dailyScreen" aria-selected="false">每日紀錄</button></nav>
 <div id="ledgerScreen" class="screen">
 <div class="cards">
   <div class="card"><span>本月收入</span><strong class="income" id="incomeTotal">0</strong></div>
@@ -104,12 +105,18 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   <section><h2>月支出圓餅圖</h2><div id="reportTotal" class="report-total">0</div><div class="pie-layout"><div class="pie-stage"><button id="pieBack" class="pie-back-button" type="button" hidden>← 所有分類</button><div id="expensePie" class="pie-chart" role="button" tabindex="0" aria-label="月支出圓餅圖"></div></div><div id="pieLegend" class="pie-legend"></div></div><p id="pieHint" class="hint">點選圓餅圖扇區或分類項目，可查看該分類的子分類。</p><h2 style="margin-top:22px">分類與子分類明細</h2><div id="distributionList" class="distribution-list"></div></section>
   <section><h2>和上月比較 <span id="comparisonMonthLabel"></span></h2><div id="comparisonSummary" class="compare-summary"></div><div id="comparisonChange" class="compare-change"></div><div id="categoryComparison" class="compare-list"></div></section>
 </div>
+<div id="dailyScreen" class="screen" hidden>
+  <section><h2>新增每日留言</h2><form id="dailyForm" class="daily-form"><label for="dailyDate">日期<input id="dailyDate" type="date" required></label><label for="dailyText">留言<textarea id="dailyText" maxlength="2000" required placeholder="寫下今天的生活或記帳心得…"></textarea></label><button class="submit wide" type="submit">儲存留言</button></form><p id="dailyStatus" class="hint" role="status">留言會先儲存在本機，登入後同步。</p></section>
+  <section><h2>每日留言紀錄</h2><p class="hint">依日期由新到舊排列，同一天可以有多則留言。</p><div id="dailyList"></div></section>
+</div>
 </main>
 <script>
 (function(){
   "use strict";
   var STORAGE_KEY="moneycount_entries_v1";
   var CATEGORY_KEY="moneycount_categories_v1";
+  var dailyStorageKey="moneycount_daily_v1_guest";
+  var dailyNotes=readDailyNotes();
   var selectedMonth=new Date(); selectedMonth.setDate(1);
   var pieSelectedCategory=null;
   var pieSegmentsForClick=[];
@@ -158,6 +165,60 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     catch(error){ return []; }
   }
   function saveEntries(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(entries)); }
+  function readDailyNotes(){
+    try{var value=JSON.parse(localStorage.getItem(dailyStorageKey)||"[]");return Array.isArray(value)?value:[];}catch(error){return [];}
+  }
+  function saveDailyNotes(){localStorage.setItem(dailyStorageKey,JSON.stringify(dailyNotes));}
+  function dailyStatus(message){document.getElementById("dailyStatus").textContent=message;}
+  window.moneycountDailySetUser=function(uid){
+    dailyStorageKey="moneycount_daily_v1_"+(uid||"guest");dailyNotes=readDailyNotes();renderDaily();
+    dailyStatus(uid?"已登入，正在同步每日留言。":"留言會先儲存在本機，登入後同步。");
+  };
+  window.moneycountDailyGuest=function(){
+    try{var data=JSON.parse(localStorage.getItem("moneycount_daily_v1_guest")||"[]");return Array.isArray(data)?data:[];}catch(error){return [];}
+  };
+  window.moneycountDailyGuestClear=function(){localStorage.removeItem("moneycount_daily_v1_guest");};
+  window.moneycountDailyApply=function(items){dailyNotes=items;try{saveDailyNotes();}catch(error){dailyStatus("本機儲存空間不足。");}renderDaily();};
+  function renderDaily(){
+    var list=document.getElementById("dailyList"),groups=new Map();
+    dailyNotes.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.createdAt-a.createdAt;}).forEach(function(note){
+      if(!groups.has(note.date))groups.set(note.date,[]);groups.get(note.date).push(note);
+    });
+    list.replaceChildren();
+    if(!groups.size){var empty=document.createElement("p");empty.className="empty";empty.textContent="還沒有每日留言";list.appendChild(empty);return;}
+    groups.forEach(function(notes,date){
+      var group=document.createElement("div");group.className="daily-group";
+      var heading=document.createElement("h3");heading.textContent=date;group.appendChild(heading);
+      notes.forEach(function(note){
+        var article=document.createElement("article");article.className="daily-note";
+        var meta=document.createElement("div");meta.className="daily-note-meta";meta.textContent=new Date(note.createdAt).toLocaleString("zh-TW",{hour:"2-digit",minute:"2-digit"});
+        var body=document.createElement("p");body.className="daily-note-text";body.textContent=note.text;
+        var actions=document.createElement("div");actions.className="daily-actions";
+        var edit=document.createElement("button");edit.type="button";edit.textContent="修改";
+        var remove=document.createElement("button");remove.type="button";remove.textContent="刪除";
+        edit.addEventListener("click",function(){
+          var editor=document.createElement("form");editor.className="daily-editor";
+          var dateInput=document.createElement("input");dateInput.type="date";dateInput.required=true;dateInput.value=note.date;dateInput.setAttribute("aria-label","留言日期");
+          var input=document.createElement("textarea");input.required=true;input.maxLength=2000;input.value=note.text;input.setAttribute("aria-label","留言內容");
+          var save=document.createElement("button");save.type="submit";save.textContent="儲存";
+          var cancel=document.createElement("button");cancel.type="button";cancel.textContent="取消";cancel.addEventListener("click",renderDaily);
+          editor.append(dateInput,input,save,cancel);article.replaceChildren(editor);input.focus();
+          editor.addEventListener("submit",function(event){event.preventDefault();var value=input.value.trim();if(!value){input.focus();return;}var updated=Object.assign({},note,{date:dateInput.value,text:value,updatedAt:Date.now()});changeDaily(updated,false);});
+        });
+        remove.addEventListener("click",function(){if(window.confirm("確定刪除這則留言嗎？"))changeDaily(note,true);});
+        actions.append(edit,remove);article.append(meta,body,actions);group.appendChild(article);
+      });list.appendChild(group);
+    });
+  }
+  function changeDaily(note,remove){
+    var previous=dailyNotes.slice(),index=dailyNotes.findIndex(function(item){return item.id===note.id;});
+    if(remove)dailyNotes=dailyNotes.filter(function(item){return item.id!==note.id;});
+    else if(index<0)dailyNotes.push(note);else dailyNotes[index]=note;
+    try{saveDailyNotes();}catch(error){dailyNotes=previous;dailyStatus("儲存失敗，本機空間不足。");return false;}
+    renderDaily();dailyStatus("已儲存到本機。");
+    if(window.moneycountDailySync)window.moneycountDailySync(note,remove,dailyStorageKey);
+    return true;
+  }
   function normalizeCategorySettings(value){
     var result={categories:{expense:[],income:[]},subcategories:{expense:{},income:{}},paymentMethods:[]};
     var methodSource=value&&Array.isArray(value.paymentMethods)?value.paymentMethods:defaultPaymentMethods;
@@ -370,7 +431,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   document.getElementById("prev").addEventListener("click",function(){selectedMonth.setMonth(selectedMonth.getMonth()-1);render();});
   document.getElementById("next").addEventListener("click",function(){selectedMonth.setMonth(selectedMonth.getMonth()+1);render();});
   function showScreen(name){
-    var names=["ledger","records","report"];
+    var names=["ledger","records","report","daily"];
     names.forEach(function(item){
       var active=item===name;
       document.getElementById(item+"Screen").hidden=!active;
@@ -383,6 +444,14 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   document.getElementById("ledgerTab").addEventListener("click",function(){showScreen("ledger");});
   document.getElementById("recordsTab").addEventListener("click",function(){showScreen("records");});
   document.getElementById("reportTab").addEventListener("click",function(){showScreen("report");});
+  document.getElementById("dailyTab").addEventListener("click",function(){showScreen("daily");});
+  document.getElementById("dailyDate").value=localDate();
+  document.getElementById("dailyForm").addEventListener("submit",function(event){
+    event.preventDefault();var input=document.getElementById("dailyText"),date=document.getElementById("dailyDate").value,value=input.value.trim();
+    if(!date||!value){input.focus();return;}
+    var id=typeof crypto.randomUUID==="function"?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+    if(changeDaily({id:id,date:date,text:value,createdAt:Date.now()},false))input.value="";
+  });
   document.getElementById("expensePie").addEventListener("click",function(event){
     if(pieSelectedCategory){pieSelectedCategory=null;renderDistribution();return;}
     if(!pieSegmentsForClick.length)return;
@@ -626,6 +695,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   });
   updateCategories();
   render();
+  renderDaily();
 })();
 </script>
 
@@ -787,12 +857,14 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     var activeUid=null;
     var stopListening=null;
     var stopSettingsListening=null;
+    var stopDailyListening=null;
     var syncRun=0;
     function stopCloudSync(){
       syncRun++;
       activeUid=null;
       if(stopListening){stopListening();stopListening=null;}
       if(stopSettingsListening){stopSettingsListening();stopSettingsListening=null;}
+      if(stopDailyListening){stopDailyListening();stopDailyListening=null;}
     }
     async function startCloudSync(user){
       stopCloudSync();
@@ -802,6 +874,24 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
       var entriesRef=firestoreSdk.collection(db,"users",user.uid,"entries");
       var settingsRef=firestoreSdk.doc(db,"users",user.uid,"entries","__app_settings");
       try{
+        var dailyRef=firestoreSdk.collection(db,"users",user.uid,"dailyNotes");
+        var guestNotes=window.moneycountDailyGuest?window.moneycountDailyGuest():[];
+        if(guestNotes.length){
+          for(var j=0;j<guestNotes.length;j+=450){
+            var dailyBatch=firestoreSdk.writeBatch(db);
+            guestNotes.slice(j,j+450).forEach(function(note){dailyBatch.set(firestoreSdk.doc(dailyRef,note.id),note);});
+            await dailyBatch.commit();
+            if(thisRun!==syncRun)return;
+          }
+          window.moneycountDailyGuestClear();
+        }
+        stopDailyListening=firestoreSdk.onSnapshot(dailyRef,{includeMetadataChanges:true},function(snapshot){
+          if(thisRun!==syncRun)return;
+          if(snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites)return;
+          var notes=snapshot.docs.map(function(item){return Object.assign({},item.data(),{id:item.id});}).filter(function(note){return typeof note.date==="string"&&typeof note.text==="string"&&Number.isFinite(note.createdAt);});
+          if(window.moneycountDailyApply)window.moneycountDailyApply(notes);
+          document.getElementById("dailyStatus").textContent=snapshot.metadata.hasPendingWrites?"每日留言正在同步。":"每日留言已同步。";
+        },function(error){document.getElementById("dailyStatus").textContent="每日留言同步失敗（"+(error.code||"未知錯誤")+"），請確認網路與登入狀態。";});
         var remote=await firestoreSdk.getDocs(entriesRef);
         if(thisRun!==syncRun)return;
         var cloudSettings=await firestoreSdk.getDoc(settingsRef);
@@ -849,6 +939,17 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
         status.textContent="雲端連線失敗（"+(error.code||"未知錯誤")+"），請確認 Firestore 與 Rules 設定";
       }
     }
+    window.moneycountDailySync=async function(note,remove,storageKey){
+      if(!activeUid||storageKey!=="moneycount_daily_v1_"+activeUid)return;
+      var uid=activeUid;
+      try{
+        var ref=firestoreSdk.doc(db,"users",uid,"dailyNotes",note.id);
+        if(remove)await firestoreSdk.deleteDoc(ref);else await firestoreSdk.setDoc(ref,note);
+        if(activeUid===uid)document.getElementById("dailyStatus").textContent="每日留言已同步。";
+      }catch(error){
+        if(activeUid===uid)document.getElementById("dailyStatus").textContent="雲端同步失敗（"+(error.code||"未知錯誤")+"），本機留言已保留。";
+      }
+    };
     window.moneycountSyncSave=async function(entry){
       if(!activeUid)return;
       try{
@@ -875,6 +976,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     };
     authSdk.onAuthStateChanged(authInstance,function(user){
       var nextUid=user?user.uid:null;
+      if(window.moneycountDailySetUser)window.moneycountDailySetUser(nextUid);
       if(nextUid!==aiUid){
         aiUid=nextUid;aiHistory=[];pendingAiChange=null;aiProposal.hidden=true;
         aiMessages.replaceChildren();addAiMessage(user?"已登入，可以詢問你的收支或提出記帳變更；送出時資料會傳給 Google Gemini。":"你好！登入後即可使用 Gemini 記帳小幫手。","model");
