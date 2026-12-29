@@ -49,6 +49,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .ai-panel{margin-top:16px}.ai-panel p{color:#728078;font-size:13px;line-height:1.6}.ai-messages{display:grid;gap:10px;max-height:340px;overflow:auto;margin:12px 0}.ai-message{max-width:90%;padding:11px 13px;border-radius:13px;background:#f1f5f1;white-space:pre-wrap;line-height:1.55}.ai-message.user{justify-self:end;background:#315943;color:white}.ai-form{display:grid;grid-template-columns:1fr auto;gap:9px}.ai-form button,.ai-confirm button{border:0;border-radius:9px;padding:10px 14px;background:#315943;color:white;font:inherit;font-weight:700;cursor:pointer}.ai-form button:disabled,.ai-confirm button:disabled{opacity:.55;cursor:wait}.ai-confirm{border:1px solid #dce4dc;border-radius:12px;padding:12px;margin-top:10px;background:#fbfcfa}.ai-confirm button.cancel{background:#edf3ee;color:#315943;margin-left:7px}.ai-status{min-height:20px;color:#bd6251;font-size:13px}
 @media(max-width:620px){.wrap{padding:22px 14px 40px}header{align-items:flex-start;flex-direction:column}.cards{gap:7px}.card{padding:13px 10px}.card strong{font-size:19px}form{grid-template-columns:1fr}.wide{grid-column:auto}.manager-grid{grid-template-columns:1fr}.manager-row{flex-wrap:wrap}.manager-row .manage-button{flex:1}table th:nth-child(6),table td:nth-child(6){display:none}th,td{padding:10px 5px;font-size:12px}}
 @media(max-width:620px){#amountField{position:relative}#amount{font-size:20px}.amount-keypad.is-open{display:grid;grid-template-columns:minmax(0,3fr) minmax(48px,1fr);gap:9px;margin-top:10px}.amount-number-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.amount-operation-keys{display:grid;grid-template-rows:repeat(4,1fr);gap:9px}.amount-keypad button{height:58px;border:1px solid #dce4dc;border-radius:12px;background:#f5f8f5;color:#25352d;font:700 26px/1 system-ui,-apple-system,"Noto Sans TC",sans-serif;touch-action:manipulation}.amount-operation-keys button{height:auto;font-size:22px;color:#315943;background:#e8f0e9}.amount-keypad .amount-equals{grid-column:1/-1;height:48px}.amount-keypad button:active{background:#dfeae0;transform:scale(.98)}.amount-keypad button[data-amount-action]{font-size:15px;color:#315943;background:#edf3ee}}
+.daily-group h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.daily-date-label{flex:none}
+.daily-priority-display{border:0;background:transparent;color:inherit;font:inherit;font-weight:normal;text-align:left;padding:3px 0;cursor:pointer;flex:1;min-width:70px;overflow-wrap:anywhere;white-space:pre-wrap}
+.daily-priority-display:empty::before{content:'＋';opacity:.65}
+.daily-priority-input{flex:1;min-width:100px;width:100px;border:0;border-bottom:1px solid #789481;background:transparent;color:inherit;font:inherit;font-weight:normal;padding:3px 0;outline:none}
 </style>
 </head>
 <body>
@@ -196,8 +201,43 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
     Array.from(groups.keys()).sort().reverse().forEach(function(date){
       var notes=groups.get(date);
       var group=document.createElement("div");group.className="daily-group";
-      var heading=document.createElement("h3");heading.textContent=date;group.appendChild(heading);
+      var heading=document.createElement("h3");group.appendChild(heading);
+      var dateLabel=document.createElement("span");dateLabel.className="daily-date-label";dateLabel.textContent=date;heading.appendChild(dateLabel);
       var priority=notes.find(function(note){return note.priority===true;});
+      var priorityButton=document.createElement("button");priorityButton.type="button";priorityButton.className="daily-priority-display";
+      priorityButton.textContent=priority?priority.text:"";priorityButton.setAttribute("aria-label","編輯 "+date+" 的當日內容");
+      heading.appendChild(priorityButton);
+      priorityButton.addEventListener("click",function(){
+        var editor=document.createElement("textarea");editor.className="daily-priority-input";editor.rows=1;editor.maxLength=2000;
+        editor.setAttribute("aria-label","當日內容");
+        var key=date+":priority";
+        editor.value=dailyDrafts.has(key)?dailyDrafts.get(key):(priority?priority.text:"");
+        priorityButton.replaceWith(editor);
+        var finished=false;
+        function resize(){editor.style.height="auto";editor.style.height=editor.scrollHeight+"px";}
+        function close(cancel){
+          if(finished)return;
+          finished=true;
+          var value=editor.value.trim(),old=priority?priority.text:"";
+          dailyDrafts.delete(key);
+          if(cancel||value===old){editor.replaceWith(priorityButton);return;}
+          if(!value&&priority){
+            if(!window.confirm("確定清除這天的內容嗎？")){editor.replaceWith(priorityButton);return;}
+            if(!changeDaily(priority,true)){finished=false;editor.focus();}
+            return;
+          }
+          if(!value){editor.replaceWith(priorityButton);return;}
+          var updated=priority?Object.assign({},priority,{text:value,updatedAt:Date.now()}):{id:newId(),date:date,text:value,createdAt:Date.now(),priority:true};
+          if(!changeDaily(updated,false)){finished=false;dailyDrafts.set(key,value);editor.focus();}
+        }
+        editor.addEventListener("input",function(){dailyDrafts.set(key,editor.value);resize();});
+        editor.addEventListener("blur",function(){close(false);});
+        editor.addEventListener("keydown",function(event){
+          if(event.key==="Escape"){event.preventDefault();close(true);priorityButton.focus();}
+          else if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){event.preventDefault();close(false);}
+        });
+        resize();editor.focus();
+      });
       function entryForm(isPriority,note){
         var form=document.createElement("form");form.className="daily-entry-form";
         var input=document.createElement("textarea");input.maxLength=2000;input.required=true;
@@ -222,7 +262,6 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
         });
         return form;
       }
-      group.appendChild(entryForm(true,priority));
       notes.filter(function(note){return !note.priority;}).forEach(function(note){
         var article=document.createElement("article");article.className="daily-note";
         var body=document.createElement("p");body.className="daily-note-text";body.textContent=note.text;
