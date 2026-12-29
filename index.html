@@ -113,7 +113,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   <section><h2>和上月比較 <span id="comparisonMonthLabel"></span></h2><div id="comparisonSummary" class="compare-summary"></div><div id="comparisonChange" class="compare-change"></div><div id="categoryComparison" class="compare-list"></div></section>
 </div>
 <div id="dailyScreen" class="screen" hidden>
-  <section><h2>每日紀錄</h2><form id="dailyDateForm" class="daily-date-form"><label for="dailyDate">選擇其他日期<input id="dailyDate" type="date" required></label><button class="manage-button" type="submit">開啟日期</button></form><p id="dailyStatus" class="hint" role="status">內容會先儲存在本機，登入後同步。</p><div id="dailyList"></div></section>
+  <section><h2>每日紀錄</h2><p id="dailyStatus" class="hint" role="status">內容會先儲存在本機，登入後同步。</p><div id="dailyList"></div></section>
 </div>
 </main>
 <script>
@@ -123,7 +123,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   var CATEGORY_KEY="moneycount_categories_v1";
   var dailyStorageKey="moneycount_daily_v1_guest";
   var dailyNotes=readDailyNotes();
-  var openedDailyDates=new Set(),dailyDrafts=new Map(),lastDailyToday=localDate();
+  var dailyDrafts=new Map(),lastDailyToday=localDate();
   var selectedMonth=new Date(); selectedMonth.setDate(1);
   var pieSelectedCategory=null;
   var pieSegmentsForClick=[];
@@ -179,7 +179,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   function dailyStatus(message){document.getElementById("dailyStatus").textContent=message;}
   window.moneycountDailySetUser=function(uid){
     var key="moneycount_daily_v1_"+(uid||"guest");
-    if(key!==dailyStorageKey){dailyDrafts.clear();openedDailyDates.clear();}
+    if(key!==dailyStorageKey){dailyDrafts.clear();}
     dailyStorageKey=key;dailyNotes=readDailyNotes();renderDaily();
     dailyStatus(uid?"已登入，正在同步每日紀錄。":"內容會先儲存在本機，登入後同步。");
   };
@@ -191,8 +191,9 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   function renderDaily(){
     var list=document.getElementById("dailyList"),groups=new Map();
     var today=localDate();
-    if(!groups.has(today))groups.set(today,[]);
-    openedDailyDates.forEach(function(date){if(!groups.has(date))groups.set(date,[]);});
+    for(var day=1;day<=Number(today.slice(8,10));day++){
+      groups.set(today.slice(0,8)+pad(day),[]);
+    }
     dailyNotes.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.createdAt-a.createdAt;}).forEach(function(note){
       if(!groups.has(note.date))groups.set(note.date,[]);groups.get(note.date).push(note);
     });
@@ -523,14 +524,9 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   document.getElementById("recordsTab").addEventListener("click",function(){showScreen("records");});
   document.getElementById("reportTab").addEventListener("click",function(){showScreen("report");});
   document.getElementById("dailyTab").addEventListener("click",function(){showScreen("daily");});
-  document.getElementById("dailyDate").value=localDate();
-  document.getElementById("dailyDateForm").addEventListener("submit",function(event){
-    event.preventDefault();var date=document.getElementById("dailyDate").value;
-    if(date){openedDailyDates.add(date);renderDaily();}
-  });
   function refreshDailyDate(){
     var today=localDate();
-    if(today!==lastDailyToday){lastDailyToday=today;document.getElementById("dailyDate").value=today;renderDaily();}
+    if(today!==lastDailyToday){lastDailyToday=today;renderDaily();}
   }
   setInterval(refreshDailyDate,60000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshDailyDate();});
